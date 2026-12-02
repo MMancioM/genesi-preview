@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d2SvVfW7JnP2jmK/iMTJP18HiL/a5QkvHQ949a3EU+c=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self'; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="x-dns-prefetch-control" content="off"><meta name="theme-color" content="#100e0d"><meta name="description" content="Il sito di GENESI. Ascolta la radio, scopri le uscite, le date e i live set." data-en-content="The official GENESI website. Listen to the radio and explore releases, tour dates, and live sets."><meta name="robots" content="noindex"><title>GENESI — DJ & Producer</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NiA3NiI+PHJlY3Qgd2lkdGg9Ijc2IiBoZWlnaHQ9Ijc2IiByeD0iMTMiIGZpbGw9IiMxNDExMTAiLz48ZyBjb2xvcj0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNCAxMykgc2NhbGUoLjk0KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMikgc2tld1goLTEyKSIgZmlsbD0iY3VycmVudENvbG9yIj48cGF0aCBkPSJNMTUgMGg0NXYxMEgyMWwtOSAxMHYxOGgzMnYtOEgyNlYyMGgzMXYyOEgwVjE1eiIvPjwvZz48L2c+PC9zdmc+Cg=="><style>*{box-sizing:border-box}
+<html lang="it"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-0FPSuEK1RV71vWv6b64PzajudD4qyz8gnwovsgzGO4s=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self'; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="x-dns-prefetch-control" content="off"><meta name="theme-color" content="#100e0d"><meta name="description" content="Il sito di GENESI. Ascolta la radio, scopri le uscite, le date e i live set." data-en-content="The official GENESI website. Listen to the radio and explore releases, tour dates, and live sets."><meta name="robots" content="noindex"><title>GENESI — DJ & Producer</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NiA3NiI+PHJlY3Qgd2lkdGg9Ijc2IiBoZWlnaHQ9Ijc2IiByeD0iMTMiIGZpbGw9IiMxNDExMTAiLz48ZyBjb2xvcj0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNCAxMykgc2NhbGUoLjk0KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMikgc2tld1goLTEyKSIgZmlsbD0iY3VycmVudENvbG9yIj48cGF0aCBkPSJNMTUgMGg0NXYxMEgyMWwtOSAxMHYxOGgzMnYtOEgyNlYyMGgzMXYyOEgwVjE1eiIvPjwvZz48L2c+PC9zdmc+Cg=="><style>*{box-sizing:border-box}
 :root{color-scheme:dark;--white:#faf8f5;--dim:#c3bcb6;--accent:#ff5838;--gutter:clamp(22px,4.2vw,80px);--player-height:64px;--legal-height:1.65rem;--player-space:calc(var(--player-height) + var(--legal-height) + env(safe-area-inset-bottom));--header:80px;--header-space:calc(var(--header) + env(safe-area-inset-top));font-family:"Inter","Helvetica Neue",Arial,sans-serif;color:var(--white);background:#110d0b}
 body{margin:0;min-height:100vh;min-height:100svh}
 a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}button,a{-webkit-tap-highlight-color:transparent}
@@ -942,6 +942,7 @@ window.genesiPrivacy = (() => {
   let current = 0, playing = false, muted = false, wantsPlay = false, epoch = 0;
   let widget = null, widgetReady = false, scriptPromise = null, timer = null, messageTimer = null, total = 0;
   const audio = byId("audio");
+  let startupPending = true;
   let radioError = false;
   function updateRadioError() {
     byId("radio-status").textContent = radioError ? translate("Audio non disponibile. Riprova o apri Ascolta / salva.", "Audio unavailable. Try again or open Listen / save.") : "";
@@ -981,11 +982,11 @@ window.genesiPrivacy = (() => {
     }
   }
   function stopPending() {clearTimeout(timer); timer = null;}
-  function problem() {
+  function problem(showError = true) {
     stopPending(); wantsPlay = false;
     if(widget){epoch++;widget.pause();widget=null;widgetReady=false;byId("sc-host").replaceChildren();}
     setState(false);
-    message(true);
+    if (showError) message(true);
   }
   function removeSource() {
     epoch++; stopPending(); wantsPlay = false; widgetReady = false;
@@ -1028,11 +1029,18 @@ window.genesiPrivacy = (() => {
       on(events.ERROR,() => {if(wantsPlay)problem();else {epoch++;widget=null;widgetReady=false;byId("sc-host").replaceChildren();}});
     } catch {if (version === epoch && wantsPlay) problem();}
   }
-  function start() {
+  function start(automatic = false) {
     const t = tracks[current];
     if (!t) return;
     wantsPlay = true; message("");
-    if (t.audio) {audio.muted=muted; const version=epoch; audio.play().catch(() => {if(version===epoch && wantsPlay)problem();});return;}
+    if (t.audio) {
+      audio.muted = muted;
+      const version = epoch;
+      audio.play().catch(error => {
+        if (version === epoch && wantsPlay) problem(!automatic || error.name !== "NotAllowedError");
+      });
+      return;
+    }
     if (!t.soundcloud) {problem();return;}
     if (!privacy.allowed("sc")) {
       wantsPlay = false;
@@ -1040,10 +1048,17 @@ window.genesiPrivacy = (() => {
       return;
     }
     byId("playing-note").textContent = translate("Connessione…","Connecting…");
-    stopPending(); timer=setTimeout(() => {if(!playing && wantsPlay) problem();},14000);
+    stopPending(); timer=setTimeout(() => {if(!playing && wantsPlay) problem(!automatic);},14000);
     if (widgetReady) {widget.play();return;}
     if (!widget || !byId("sc-host").firstElementChild) {const version=++epoch;prepareSoundCloud(t,version);}
     else if (widget) {widget.play();}
+  }
+  function startOnArrival() {
+    const track = tracks[current];
+    if (!startupPending || !track) return;
+    if (!track.audio && !(track.soundcloud && privacy.allowed("sc"))) return;
+    startupPending = false;
+    if (!playing && !wantsPlay) start(true);
   }
   function pause() {
     wantsPlay = false; stopPending(); widget?.pause(); audio.pause(); setState(false);
@@ -1060,10 +1075,17 @@ window.genesiPrivacy = (() => {
     if (t.audio) {audio.src=t.audio;audio.preload="metadata";}
     if (startNow) start();
   }
-  byId("play").onclick = () => playing || wantsPlay ? pause() : start();
+  byId("play").onclick = () => {
+    startupPending = false;
+    if (playing) pause();
+    else start();
+  };
   byId("previous").onclick = () => choose(current-1,playing || wantsPlay);
   byId("next").onclick = () => choose(current+1,playing || wantsPlay);
-  byId("lucky").onclick = () => choose(current + (tracks.length>1 ? 1+Math.floor(Math.random()*(tracks.length-1)) : 0),true);
+  byId("lucky").onclick = () => {
+    startupPending = false;
+    choose(current + (tracks.length>1 ? 1+Math.floor(Math.random()*(tracks.length-1)) : 0),true);
+  };
   byId("mute").onclick = () => {
     muted=!muted; audio.muted=muted; widget?.setVolume(muted ? 0 : 100);
     setButton(byId("mute"),muted ? translate("Attiva audio","Unmute") : translate("Disattiva audio","Mute"),muted ? "mute" : "sound");
@@ -1282,7 +1304,7 @@ window.genesiPrivacy = (() => {
     renderNextShow(next, byId("home-next-show"), true);
     renderNextShow(next, byId("featured-show"), false);
 
-    byId("tour-provider").hidden = false;
+    byId("tour-provider").hidden = !liveTour;
     const list = byId("shows");
     list.replaceChildren();
     if (!next) {
@@ -1309,7 +1331,7 @@ window.genesiPrivacy = (() => {
   renderContacts();
   const sections=["home","musica","show","media","contatti"], video=byId("back-video"), reduced=matchMedia("(prefers-reduced-motion: reduce)");
   let section="home", userPaused=null, customHero="";
-  function videoSource() {return "home.mp4";}
+  function videoSource() {return customHero || (matchMedia("(max-width:650px)").matches ? "assets/hero-mobile.mp4" : "assets/hero.mp4");}
   function videoUI() {
     const stopped=video.paused;const b=byId("visual-toggle");b.replaceChildren(icon(stopped?"play":"pause"),element("span",null,stopped ? translate("Avvia visual","Play background video") : translate("Pausa visual","Pause background video")));b.setAttribute("aria-pressed",String(stopped));
   }
@@ -1379,6 +1401,7 @@ window.genesiPrivacy = (() => {
     byId("sleeve").replaceChildren();
     photo(byId("sleeve"),tracks[current]?.cover,true);
     renderMedia();renderReleases();
+    startOnArrival();
   });
   window.addEventListener("genesi-language-change", () => {
     updateTitle();
@@ -1402,5 +1425,6 @@ window.genesiPrivacy = (() => {
   });
   renderReleases();renderMedia();renderShows();choose(0,false);route();
   if (liveTour) {refreshTour();setInterval(refreshTour,60000);}
+  startOnArrival();
 })();
 </script></body></html>
