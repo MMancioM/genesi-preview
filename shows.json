@@ -1,0 +1,69 @@
+{
+  "source": "bandsintown",
+  "shows": [
+    {
+      "date": "2026-12-31",
+      "datetime": "2026-12-31T23:00:00",
+      "city": "Sohna",
+      "venue": "Eden Of Sounds 2027",
+      "url": "https://www.bandsintown.com/t/109230175?came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=ticket",
+      "action": "ticket"
+    },
+    {
+      "date": "2027-01-02",
+      "datetime": "2027-01-02T23:00:00",
+      "city": "Bengaluru",
+      "venue": "Skydance Arena",
+      "url": "https://www.bandsintown.com/t/109230178?came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=ticket",
+      "action": "ticket"
+    },
+    {
+      "date": "2027-01-03",
+      "datetime": "2027-01-03T20:00:00",
+      "city": "Anjuna",
+      "venue": "Zamna Goa 2027",
+      "url": "https://www.bandsintown.com/t/109230187?came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=ticket",
+      "action": "ticket"
+    },
+    {
+      "date": "2027-01-16",
+      "datetime": "2027-01-16T22:00:00",
+      "city": "Los Angeles",
+      "venue": "Sound Nightclub",
+      "url": "https://www.bandsintown.com/t/1041345812?came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=ticket",
+      "action": "ticket"
+    },
+    {
+      "date": "2027-01-22",
+      "datetime": "2027-01-22T22:00:00",
+      "city": "Washington",
+      "venue": "Echostage",
+      "url": "https://www.bandsintown.com/t/1040977513?came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=ticket",
+      "action": "ticket"
+    },
+    {
+      "date": "2027-01-23",
+      "datetime": "2027-01-23T22:00:00",
+      "city": "Chicago",
+      "venue": "Serum",
+      "url": "https://www.bandsintown.com/t/1040942985?came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=ticket",
+      "action": "ticket"
+    },
+    {
+      "date": "2027-02-05",
+      "datetime": "2027-02-05T23:30:00",
+      "city": "Godoy Cruz",
+      "venue": "HANGAR X",
+      "url": "https://www.bandsintown.com/t/109306254?came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=ticket",
+      "action": "ticket"
+    },
+    {
+      "date": "2027-03-27",
+      "datetime": "2027-03-27T13:00:00",
+      "city": "Miami",
+      "venue": "Ultra Music Festival 2027",
+      "url": "https://www.bandsintown.com/t/109306328?came_from=267&utm_medium=api&utm_source=public_api&utm_campaign=ticket",
+      "action": "ticket"
+    }
+  ]
+}
