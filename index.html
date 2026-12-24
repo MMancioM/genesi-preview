@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-U2vlApuDvxpW7MofWx5rKS62/pOlSjocFuGgBVKVH+w=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self'; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="x-dns-prefetch-control" content="off"><meta name="theme-color" content="#0b0c0d"><meta name="description" content="Il sito di GENESI. Ascolta la radio, scopri le uscite, le date e i live set." data-en-content="The official GENESI website. Listen to the radio and explore releases, tour dates, and live sets."><title>GENESI — DJ & Producer</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NiA3NiI+PHJlY3Qgd2lkdGg9Ijc2IiBoZWlnaHQ9Ijc2IiByeD0iMTMiIGZpbGw9IiMxNDExMTAiLz48ZyBjb2xvcj0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNCAxMykgc2NhbGUoLjk0KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMikgc2tld1goLTEyKSIgZmlsbD0iY3VycmVudENvbG9yIj48cGF0aCBkPSJNMTUgMGg0NXYxMEgyMWwtOSAxMHYxOGgzMnYtOEgyNlYyMGgzMXYyOEgwVjE1eiIvPjwvZz48L2c+PC9zdmc+Cg=="><style>
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5wHLqJFmICjIWC60kwH+j1XhVYCWq3amoW+2jl0NAhI=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self'; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="x-dns-prefetch-control" content="off"><meta name="theme-color" content="#0b0c0d"><meta name="description" content="Il sito di GENESI. Ascolta la radio, scopri le uscite, le date e i live set." data-en-content="The official GENESI website. Listen to the radio and explore releases, tour dates, and live sets."><title>GENESI — DJ & Producer</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NiA3NiI+PHJlY3Qgd2lkdGg9Ijc2IiBoZWlnaHQ9Ijc2IiByeD0iMTMiIGZpbGw9IiMxNDExMTAiLz48ZyBjb2xvcj0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNCAxMykgc2NhbGUoLjk0KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMikgc2tld1goLTEyKSIgZmlsbD0iY3VycmVudENvbG9yIj48cGF0aCBkPSJNMTUgMGg0NXYxMEgyMWwtOSAxMHYxOGgzMnYtOEgyNlYyMGgzMXYyOEgwVjE1eiIvPjwvZz48L2c+PC9zdmc+Cg=="><style>
 *{box-sizing:border-box}
 :root {
   color-scheme:dark;
@@ -756,7 +756,7 @@ body:has(dialog[open]) {overflow:hidden}
     <label><input type="checkbox" id="privacy-art"><span data-en="External artwork and thumbnails">Copertine e miniature esterne</span></label>
     <small><span data-en="Loads images from BeatStats, Linkfire, Spotify, SoundCloud, and YouTube.">Carica immagini da BeatStats, Linkfire, Spotify, SoundCloud e YouTube.</span></small>
     <label><input type="checkbox" id="privacy-sc"><span data-en="SoundCloud player">Player SoundCloud</span></label>
-    <small><span data-en="Connects to SoundCloud when you start the radio.">Consente la connessione a SoundCloud quando avvii la radio.</span></small>
+    <small><span data-en="Allows the radio to connect to SoundCloud and attempt playback when you open the site.">Permette alla radio di collegarsi a SoundCloud e provare ad avviare la musica all’apertura del sito.</span></small>
     <label><input type="checkbox" id="privacy-yt"><span data-en="YouTube player">Player YouTube</span></label>
     <small><span data-en="Connects to YouTube when you open a video.">Consente la connessione a YouTube quando apri un video.</span></small>
     <button id="privacy-save" type="button"><span data-en="Save settings">Salva preferenze</span></button>
@@ -764,6 +764,7 @@ body:has(dialog[open]) {overflow:hidden}
   <details id="privacy-info"><summary><span data-en="Privacy and cookie notice">Informativa privacy e cookie</span></summary>
     <p><span data-en="The site stores the preference version, date, and categories you choose in the first-party cookie ">Il sito conserva versione, data e categorie scelte nel cookie di prima parte </span><code>genesi_privacy</code><span data-en=". If you decline any category, the essential reminder ">. Se rifiuti anche una sola categoria, il promemoria tecnico </span><code>genesi_privacy_quiet</code><span data-en=" keeps the banner from reappearing automatically for 185 days after your choice. Optional features switch off after 90 days. In the preview file, the browser stores these settings locally when storage is available. You can withdraw consent through Cookie settings in the footer."> evita di riproporre automaticamente il banner per 185 giorni dalla scelta. Dopo 90 giorni le opzioni facoltative si disattivano. Nel file di anteprima il browser conserva queste impostazioni nella memoria locale, se disponibile. Puoi revocare il consenso da Preferenze cookie nel footer.</span></p>
     <p data-en="The site uses your browser language to set the initial language. The language you choose is saved locally in your browser.">Il sito usa la lingua del browser per impostare la lingua iniziale. La lingua che scegli viene salvata in locale sul browser.</p>
+    <p data-en="To avoid repeating the same opening track on reload, the radio remembers its ID in this tab’s page history.">Per evitare di ripetere il brano iniziale quando ricarichi la pagina, la radio ne ricorda il codice nella cronologia di questa scheda.</p>
     <p><span data-en="With your consent, GENESI counts events by day and content to understand which releases and shows interest visitors. The counts cover the past 90 days. They include no IP addresses, visitor IDs, search queries, or individual browsing histories. The preview file and static-only site send no analytics.">Con il tuo consenso, il server di GENESI somma gli eventi per giorno e contenuto per capire quali uscite e show interessano al pubblico. I contatori coprono gli ultimi 90 giorni. Non contengono indirizzi IP, ID visitatore, testo di ricerca o cronologie individuali. Il file di anteprima e il sito solo statico non inviano statistiche.</span></p>
     <p><span data-en="The artwork and player providers you allow receive your IP address and basic browser data to deliver their content. They may process data abroad and use cookies under their own privacy notices. Links to music platforms and ticket services remain available if you decline optional cookies.">I fornitori di immagini e player autorizzati ricevono almeno indirizzo IP e dati tecnici del browser per fornire i contenuti. Possono trattare dati all’estero e usare propri cookie secondo le rispettive informative. I link a piattaforme e biglietterie aprono il servizio scelto. Puoi usarli anche dopo aver rifiutato.</span></p>
     <p><a href="https://soundcloud.com/pages/privacy" target="_blank" rel="noreferrer"><span data-en="SoundCloud privacy notice">Privacy SoundCloud</span></a> · <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer"><span data-en="Google and YouTube privacy notice">Privacy Google e YouTube</span></a></p>
@@ -1230,6 +1231,28 @@ window.genesiPrivacy = (() => {
   let widget = null, widgetReady = false, scriptPromise = null, timer = null, messageTimer = null, total = 0;
   const audio = byId("audio");
   let startupPending = true;
+  let retryLocalPlay = false;
+  const useStudio = !isStatic && /^https?:$/.test(location.protocol);
+  let libraryPending = useStudio;
+  // Keep the opening ID on this tab's navigation entry, never in the URL or
+  // an analytics event. Each reload draws from all other eligible tracks.
+  const previousOpening = window.history?.state?.genesiOpening;
+  let openingId;
+  function rememberOpening() {
+    if (!openingId) return;
+    try { window.history.replaceState({...window.history.state, genesiOpening:openingId}, ""); }
+    catch { /* Sandboxed previews may disallow changes to session history. */ }
+  }
+  function chooseOpening() {
+    if (!tracks.length) return;
+    const previews = tracks.filter(t => t.audio);
+    const pool = previews.length ? previews : tracks;
+    const candidates = pool.length > 1 ? pool.filter(t => t.id !== previousOpening) : pool;
+    const pick = candidates[Math.floor(Math.random() * candidates.length)];
+    openingId = pick.id;
+    choose(tracks.indexOf(pick), false);
+    rememberOpening();
+  }
   let radioError = false;
   function updateRadioError() {
     byId("radio-status").textContent = radioError ? translate("Audio non disponibile. Riprova o apri Ascolta / salva.", "Audio unavailable. Try again or open Listen / save.") : "";
@@ -1276,6 +1299,7 @@ window.genesiPrivacy = (() => {
     if (showError) message(true);
   }
   function removeSource() {
+    retryLocalPlay = false;
     epoch++; stopPending(); wantsPlay = false; widgetReady = false;
     if (widget) {widget.pause(); widget = null;}
     byId("sc-host").replaceChildren();
@@ -1321,10 +1345,13 @@ window.genesiPrivacy = (() => {
     if (!t) return;
     wantsPlay = true; message("");
     if (t.audio) {
+      retryLocalPlay = false;
       audio.muted = muted;
       const version = epoch;
       audio.play().catch(error => {
-        if (version === epoch && wantsPlay) problem(!automatic || error.name !== "NotAllowedError");
+        if (version !== epoch || !wantsPlay) return;
+        retryLocalPlay = automatic && error.name === "NotAllowedError";
+        problem(!retryLocalPlay);
       });
       return;
     }
@@ -1342,12 +1369,27 @@ window.genesiPrivacy = (() => {
   }
   function startOnArrival() {
     const track = tracks[current];
-    if (!startupPending || !track) return;
+    if (libraryPending || !startupPending || !track || dialog.open || document.hidden) return;
+    if (track.audio && byId("privacy-dialog").open) return;
     if (!track.audio && !(track.soundcloud && privacy.allowed("sc"))) return;
     startupPending = false;
     if (!playing && !wantsPlay) start(true);
   }
+  // A blocked first-party preview gets a new attempt on a genuine interaction.
+  // Never compete with a radio control, a dialog, or a request to watch a film.
+  function retryOnInteraction(event) {
+    if (!retryLocalPlay || !event.isTrusted || !tracks[current]?.audio || playing || wantsPlay ||
+        document.hidden || dialog.open || byId("privacy-dialog").open) return;
+    if (event.target.closest?.(".radio-shell,.media-card,.legal-strip,dialog,input,select,textarea")) return;
+    if (event.type === "keydown" && (event.repeat || event.metaKey || event.altKey || event.ctrlKey ||
+        !["Enter"," "].includes(event.key))) return;
+    start(true);
+  }
+  document.addEventListener("click", retryOnInteraction, true);
+  document.addEventListener("keydown", retryOnInteraction, true);
   function pause() {
+    startupPending = false;
+    retryLocalPlay = false;
     wantsPlay = false; stopPending(); widget?.pause(); audio.pause(); setState(false);
   }
   function choose(index, startNow) {
@@ -1367,8 +1409,12 @@ window.genesiPrivacy = (() => {
     if (playing) pause();
     else start();
   };
-  byId("previous").onclick = () => choose(current-1,playing || wantsPlay);
-  byId("next").onclick = () => choose(current+1,playing || wantsPlay);
+  function skip(direction) {
+    startupPending = false;
+    choose(current+direction,playing || wantsPlay);
+  }
+  byId("previous").onclick = () => skip(-1);
+  byId("next").onclick = () => skip(1);
   byId("lucky").onclick = () => {
     startupPending = false;
     choose(current + (tracks.length>1 ? 1+Math.floor(Math.random()*(tracks.length-1)) : 0),true);
@@ -1380,7 +1426,11 @@ window.genesiPrivacy = (() => {
   };
   audio.addEventListener("playing",() => {if(tracks[current]?.audio && wantsPlay){setState(true);message("");}});
   audio.addEventListener("pause",() => {if(tracks[current]?.audio && playing)setState(false);});
-  audio.addEventListener("ended",() => {if(tracks[current]?.audio)choose(current+1,true);});
+  audio.addEventListener("ended",() => {
+    if (!tracks[current]?.audio || !audio.ended) return;
+    const next = tracks.findIndex((t,i) => i > current && t.audio);
+    choose(next < 0 ? tracks.findIndex(t => t.audio) : next, true);
+  });
   audio.addEventListener("error",() => {if(tracks[current]?.audio && wantsPlay)problem();});
   for(const event of ["durationchange","timeupdate"])audio.addEventListener(event,() => {if(tracks[current]?.audio)progress(audio.currentTime,audio.duration);});
 
@@ -1670,7 +1720,7 @@ window.genesiPrivacy = (() => {
   byId("visual-toggle").onclick=()=>{userPaused=!video.paused;updateVideo();};
   document.addEventListener("visibilitychange", () => {
     updateVideo();
-    if (!document.hidden) {renderShows();refreshTour();}
+    if (!document.hidden) {renderShows();refreshTour();startOnArrival();}
   });
   reduced.addEventListener("change",updateVideo);
   if ("IntersectionObserver" in window) {
@@ -1735,6 +1785,7 @@ window.genesiPrivacy = (() => {
     if (document.body.classList.contains("menu-open") && !header.contains(event.target)) menuOpen(false);
   });
   window.addEventListener("hashchange", () => {
+    rememberOpening();
     if (dialog.open) dialog.close();
     menuOpen(false);
   });
@@ -1806,13 +1857,13 @@ window.genesiPrivacy = (() => {
     videoUI();
     if (!tracks.length) byId("track-artist").textContent = translate("Nessuna traccia disponibile","No tracks available");
   });
-  renderReleases();renderMedia();renderShows();choose(0,false);
+  renderReleases();renderMedia();renderShows();chooseOpening();
   renderMenu(false);
   syncNavigation();
   updateVideo();
   document.querySelectorAll("[data-carousel]").forEach(connectRail);
   if (tourEndpoint) {refreshTour();setInterval(refreshTour,60000);}
-  if(!isStatic && (location.protocol==="http:"||location.protocol==="https:"))fetch("./api/library").then(r=>r.ok?r.json():null).then(data=>{
+  if(useStudio)fetch("./api/library",{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).then(data=>{
     analyticsReady = data?.analytics === true;
     countSection();
     if(!data?.items) return;
@@ -1835,14 +1886,18 @@ window.genesiPrivacy = (() => {
       byId("track-artist").textContent = translate("Nessuna traccia disponibile","No tracks available");
       byId("sleeve").replaceChildren();
       progress(0,0);
-    } else if (newIndex < 0 || (!playing && !wantsPlay)) choose(current,false);
+    } else if (newIndex < 0 || (startupPending && data.items.some(item => item.kind === "track"))) {
+      chooseOpening();
+    } else if (!playing && !wantsPlay && tracks[current].audio !== selected?.audio) {
+      choose(current,false);
+    }
     const custom = data.items.filter(x=>["photo","film"].includes(x.kind));
     const overridden = new Set(custom.map(item=>item.id));
     media = [...custom,...content.media.filter(item=>!hidden.has(item.id) && !overridden.has(item.id))];
     const hero = data.items.find(x=>x.kind==="hero");
     if (hero) {customHero=hero.src;updateVideo();}
     renderMedia();renderReleases();
-  }).catch(()=>{}).finally(startOnArrival);
+  }).catch(()=>{}).finally(() => {libraryPending = false; startOnArrival();});
   else startOnArrival();
 })();
 </script>
