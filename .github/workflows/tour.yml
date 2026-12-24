@@ -1,0 +1,107 @@
+name: Sync GENESI shows
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 * * * *"
+
+permissions:
+  contents: write
+  pages: write
+concurrency: genesi-tour
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Fetch public show details
+        env:
+          BANDSINTOWN_APP_ID: ${{ secrets.BANDSINTOWN_APP_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -z "$BANDSINTOWN_APP_ID" ]]; then
+            echo "Configure the BANDSINTOWN_APP_ID repository secret to enable syncing."
+            exit 0
+          fi
+          node --input-type=module <<'JS'
+          // The artist ID is stable even if the display name changes.
+          const TOUR_ARTIST = "15575465";
+
+          function publicEventLink(value, appId) {
+            try {
+              const url = new URL(value);
+              if (url.protocol !== "https:" || url.username || url.password) return "";
+              url.searchParams.delete("app_id");
+              return url.href.includes(appId) ? "" : url.href;
+            } catch { return ""; }
+          }
+
+          function upcomingShows(events, appId) {
+            if (!Array.isArray(events)) throw Error("Invalid event feed");
+            const byId = new Map();
+            for (const event of events) {
+              if (!event || !event.id || (event.artist_id && String(event.artist_id) !== TOUR_ARTIST)) {
+                throw Error("Unexpected event");
+              }
+              if (event.cancelled === true || /^cancel(?:l)?ed$/i.test(event.status || "")) continue;
+              const datetime = event.datetime;
+              if (typeof datetime !== "string" || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/.test(datetime)) throw Error("Invalid event date");
+              // Bandsintown supplies the event's local date. Avoid UTC conversion near midnight.
+              const date = datetime.slice(0,10);
+              const parsed = new Date(date + "T12:00:00Z");
+              if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0,10) !== date) throw Error("Invalid event date");
+              const venue = event.venue || {};
+              const offers = Array.isArray(event.offers) ? event.offers : [];
+              const ticket = offers.filter(offer => offer && (!offer.type || /ticket/i.test(offer.type)) &&
+                (!offer.status || /^(available|on sale)$/i.test(offer.status)))
+                .map(offer => publicEventLink(offer.url, appId)).find(Boolean);
+              const eventId = String(event.id);
+              const url = ticket || publicEventLink(event.url, appId) ||
+                (/^\d+$/.test(eventId) ? "https://www.bandsintown.com/e/" + eventId : "");
+              const city = venue.city || venue.location || venue.country || event.title || venue.name;
+              if (!city || !url) throw Error("Incomplete event");
+              byId.set(eventId,{date,datetime,city,venue:venue.name || event.title || "",url,action:ticket ? "ticket" : "event"});
+            }
+            return [...byId.values()].sort((a,b) => a.datetime.localeCompare(b.datetime));
+          }
+
+          async function bandsintownShows(appId) {
+            if (!appId) throw Error("Missing Bandsintown configuration");
+            const url = new URL("https://rest.bandsintown.com/artists/id_" + TOUR_ARTIST + "/events/");
+            url.searchParams.set("date","upcoming");
+            url.searchParams.set("app_id",appId);
+            const response = await fetch(url,{headers:{Accept:"application/json"},redirect:"error",signal:AbortSignal.timeout(6000)});
+            if (!response.ok) throw Error("Tour feed unavailable");
+            return upcomingShows(await response.json(),appId);
+          }
+
+          export {TOUR_ARTIST, bandsintownShows};
+          import {writeFile} from "node:fs/promises";
+          const key = process.env.BANDSINTOWN_APP_ID;
+          try {
+            const shows = await bandsintownShows(key);
+            const output = JSON.stringify({source:"bandsintown", shows}, null, 2) + "\n";
+            if (output.includes(key) || output.includes("app_id=")) throw Error();
+            await writeFile("shows.json", output);
+          } catch {
+            console.error("Bandsintown unavailable or invalid response. Existing shows preserved.");
+            process.exitCode = 1;
+          }
+          JS
+
+      - name: Publish only changed dates
+        if: hashFiles('shows.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          resource="repos/$GITHUB_REPOSITORY/contents/shows.json"
+          sha=$(gh api "$resource" --jq .sha)
+          if [[ "$sha" != "$(git hash-object shows.json)" ]]; then
+            gh api --method PUT "$resource" -f sha="$sha" -f branch=main \
+              -f message="Sync upcoming GENESI shows from Bandsintown" \
+              -f content="$(base64 -w0 shows.json)" --silent
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
