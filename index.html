@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5wHLqJFmICjIWC60kwH+j1XhVYCWq3amoW+2jl0NAhI=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self'; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="x-dns-prefetch-control" content="off"><meta name="theme-color" content="#0b0c0d"><meta name="description" content="Il sito di GENESI. Ascolta la radio, scopri le uscite, le date e i live set." data-en-content="The official GENESI website. Listen to the radio and explore releases, tour dates, and live sets."><title>GENESI — DJ & Producer</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NiA3NiI+PHJlY3Qgd2lkdGg9Ijc2IiBoZWlnaHQ9Ijc2IiByeD0iMTMiIGZpbGw9IiMxNDExMTAiLz48ZyBjb2xvcj0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNCAxMykgc2NhbGUoLjk0KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMikgc2tld1goLTEyKSIgZmlsbD0iY3VycmVudENvbG9yIj48cGF0aCBkPSJNMTUgMGg0NXYxMEgyMWwtOSAxMHYxOGgzMnYtOEgyNlYyMGgzMXYyOEgwVjE1eiIvPjwvZz48L2c+PC9zdmc+Cg=="><style>
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-201to0IDsc1V7m1DDE/ykWeBIzCE5+/ml/v2ZcVWROs=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self'; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="x-dns-prefetch-control" content="off"><meta name="theme-color" content="#0b0c0d"><meta name="description" content="Il sito di GENESI. Ascolta la radio, scopri le uscite, le date e i live set." data-en-content="The official GENESI website. Listen to the radio and explore releases, tour dates, and live sets."><title>GENESI — DJ & Producer</title><link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA3NiA3NiI+PHJlY3Qgd2lkdGg9Ijc2IiBoZWlnaHQ9Ijc2IiByeD0iMTMiIGZpbGw9IiMxNDExMTAiLz48ZyBjb2xvcj0iI2ZmZiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNCAxMykgc2NhbGUoLjk0KSI+PGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTAgMikgc2tld1goLTEyKSIgZmlsbD0iY3VycmVudENvbG9yIj48cGF0aCBkPSJNMTUgMGg0NXYxMEgyMWwtOSAxMHYxOGgzMnYtOEgyNlYyMGgzMXYyOEgwVjE1eiIvPjwvZz48L2c+PC9zdmc+Cg=="><style>
 *{box-sizing:border-box}
 :root {
   color-scheme:dark;
@@ -495,18 +495,31 @@ body:has(dialog[open]) {overflow:hidden}
   .release-card {flex-basis:calc((100% - var(--gap) * 2.5)/3.5)}
 }
 @media(max-width:760px) {
-  :root {--header:56px;--gutter:max(18px,4.7vw,env(safe-area-inset-left),env(safe-area-inset-right));--player-height:64px}
+  :root {--header:56px;--gutter:max(18px,4.7vw,env(safe-area-inset-left),env(safe-area-inset-right));--player-height:64px;--legal-height:0px}
+  #page-footer {display:none}
+  .radio-shell {bottom:0}
+  .radio-glass {padding-bottom:env(safe-area-inset-bottom)}
   .topbar {grid-template-columns:1fr auto}
   .brand {width:78px}
   .main-nav {display:none}
   .menu-toggle {display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;font-size:.82rem;font-weight:600;margin-left:10px}
   .menu-open .main-nav {
     display:flex;flex-direction:column;align-items:stretch;gap:0;position:absolute;
-    inset:100% 0 auto;padding:8px var(--gutter) 20px;
+    inset:100% 0 auto;padding:8px var(--gutter) 6px;
     background:#101112fa;box-shadow:0 20px 32px #0005;
-    max-height:calc(100dvh - var(--header-space));overflow:auto;
+    max-height:calc(100dvh - var(--header-space) - var(--player-space));overflow-y:auto;overscroll-behavior:contain;
   }
   .menu-open .main-nav a {min-height:58px;font-size:1.35rem;letter-spacing:-.035em;border-bottom:1px solid var(--line)}
+  .main-nav .legal-strip {
+    position:static;flex:none;height:auto;padding:6px 0 0;
+    justify-content:space-between;align-items:center;gap:10px;
+    background:none;backdrop-filter:none;color:#b9bbbc;
+  }
+  .main-nav .legal-strip button {
+    min-width:0;min-height:44px;padding:4px 0;text-shadow:none;
+    font-size:clamp(.74rem,3.15vw,.85rem);line-height:1.35;
+  }
+  .main-nav .legal-strip button:is(:hover,:focus-visible) {color:var(--white)}
   .main-nav a[aria-current]::after {left:auto;right:4px;bottom:calc(50% - 3px);width:7px;height:7px}
   .home {min-height:clamp(355px,49svh,540px);padding-bottom:8px}
   h1 {width:min(70vw,385px)}
@@ -560,8 +573,6 @@ body:has(dialog[open]) {overflow:hidden}
   #tour-rail h3 {font-size:1.2rem}
   #tour-rail .next-show-venue {font-size:.82rem}
   .media-card {flex-basis:86%}
-  .legal-strip {gap:8px}
-  .legal-strip button {font-size:clamp(.6rem,2.77vw,.74rem);padding:0 2px}
   .transport button {height:37px}
   .transport .play {width:32px;height:32px}
   .track-actions a,.track-actions button {min-height:34px}
@@ -589,8 +600,11 @@ body:has(dialog[open]) {overflow:hidden}
   #musica {padding-top:18px}
   #visual-toggle {right:10px;top:calc(var(--header-space) + 6px)}
 }
+@media(min-width:761px) and (max-height:520px) and (orientation:landscape) {
+  :root {--legal-height:21px}
+}
 @media(max-height:520px) and (orientation:landscape) {
-  :root {--header:47px;--player-height:52px;--legal-height:21px}
+  :root {--header:47px;--player-height:52px}
   .home {min-height:290px}
   .hero-title {padding:12px 0 8px;gap:3px}
   h1 {width:220px}
@@ -738,10 +752,12 @@ body:has(dialog[open]) {overflow:hidden}
   </div>
   <p id="radio-status" class="status" role="status"></p>
 </aside>
-<footer class="legal-strip" aria-label="Informazioni legali" data-en-aria-label="Legal information">
-  <button type="button" id="legal-open" aria-haspopup="dialog"><span data-en="Legal notice">Note legali</span></button>
-  <button type="button" id="privacy-notice" aria-haspopup="dialog"><span data-en="Privacy &amp; cookies">Privacy e cookie</span></button>
-  <button type="button" id="privacy-settings" aria-haspopup="dialog"><span data-en="Cookie settings">Preferenze cookie</span></button>
+<footer id="page-footer">
+  <div id="legal-links" class="legal-strip" role="group" aria-label="Informazioni legali" data-en-aria-label="Legal information">
+    <button type="button" id="legal-open" aria-haspopup="dialog"><span data-en="Legal notice">Note legali</span></button>
+    <button type="button" id="privacy-notice" aria-haspopup="dialog"><span data-en="Privacy &amp; cookies">Privacy e cookie</span></button>
+    <button type="button" id="privacy-settings" aria-haspopup="dialog"><span data-en="Cookie settings">Preferenze cookie</span></button>
+  </div>
 </footer>
 <div id="sc-host" aria-hidden="true"></div><audio id="audio" preload="none"></audio>
 <dialog id="media-dialog"><div class="dialog-head"><strong id="media-title">Media</strong><button id="close-dialog" type="button" class="panel-close" aria-label="Chiudi il contenuto multimediale" data-en-aria-label="Close media" title="Chiudi" data-en-title="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="media-content"></div></dialog>
@@ -762,7 +778,7 @@ body:has(dialog[open]) {overflow:hidden}
     <button id="privacy-save" type="button"><span data-en="Save settings">Salva preferenze</span></button>
   </details>
   <details id="privacy-info"><summary><span data-en="Privacy and cookie notice">Informativa privacy e cookie</span></summary>
-    <p><span data-en="The site stores the preference version, date, and categories you choose in the first-party cookie ">Il sito conserva versione, data e categorie scelte nel cookie di prima parte </span><code>genesi_privacy</code><span data-en=". If you decline any category, the essential reminder ">. Se rifiuti anche una sola categoria, il promemoria tecnico </span><code>genesi_privacy_quiet</code><span data-en=" keeps the banner from reappearing automatically for 185 days after your choice. Optional features switch off after 90 days. In the preview file, the browser stores these settings locally when storage is available. You can withdraw consent through Cookie settings in the footer."> evita di riproporre automaticamente il banner per 185 giorni dalla scelta. Dopo 90 giorni le opzioni facoltative si disattivano. Nel file di anteprima il browser conserva queste impostazioni nella memoria locale, se disponibile. Puoi revocare il consenso da Preferenze cookie nel footer.</span></p>
+    <p><span data-en="The site stores the preference version, date, and categories you choose in the first-party cookie ">Il sito conserva versione, data e categorie scelte nel cookie di prima parte </span><code>genesi_privacy</code><span data-en=". If you decline any category, the essential reminder ">. Se rifiuti anche una sola categoria, il promemoria tecnico </span><code>genesi_privacy_quiet</code><span data-en=" keeps the banner from reappearing automatically for 185 days after your choice. Optional features switch off after 90 days. In the preview file, the browser stores these settings locally when storage is available. To withdraw consent, open Cookie settings at the bottom of the menu on mobile or in the footer on desktop."> evita di riproporre automaticamente il banner per 185 giorni dalla scelta. Dopo 90 giorni le opzioni facoltative si disattivano. Nel file di anteprima il browser conserva queste impostazioni nella memoria locale, se disponibile. Per revocare il consenso, apri Preferenze cookie in fondo al menù su mobile o nel footer su desktop.</span></p>
     <p data-en="The site uses your browser language to set the initial language. The language you choose is saved locally in your browser.">Il sito usa la lingua del browser per impostare la lingua iniziale. La lingua che scegli viene salvata in locale sul browser.</p>
     <p data-en="To avoid repeating the same opening track on reload, the radio remembers its ID in this tab’s page history.">Per evitare di ripetere il brano iniziale quando ricarichi la pagina, la radio ne ricorda il codice nella cronologia di questa scheda.</p>
     <p><span data-en="With your consent, GENESI counts events by day and content to understand which releases and shows interest visitors. The counts cover the past 90 days. They include no IP addresses, visitor IDs, search queries, or individual browsing histories. The preview file and static-only site send no analytics.">Con il tuo consenso, il server di GENESI somma gli eventi per giorno e contenuto per capire quali uscite e show interessano al pubblico. I contatori coprono gli ultimi 90 giorni. Non contengono indirizzi IP, ID visitatore, testo di ricerca o cronologie individuali. Il file di anteprima e il sito solo statico non inviano statistiche.</span></p>
@@ -1747,7 +1763,21 @@ window.genesiPrivacy = (() => {
   }
   menu.onclick=()=>menuOpen(!document.body.classList.contains("menu-open"));
   document.addEventListener("keydown",e=>{if(e.key==="Escape" && document.body.classList.contains("menu-open"))menuOpen(false,true);});
-  matchMedia("(max-width:760px)").addEventListener("change",()=>menuOpen(false));
+  // Keep the same buttons, translations and dialog handlers at both widths.
+  const mobileMenu = matchMedia("(max-width:760px)");
+  const legalLinks = byId("legal-links");
+  function placeLegalLinks() {
+    byId(mobileMenu.matches ? "navigation" : "page-footer").append(legalLinks);
+  }
+  placeLegalLinks();
+  mobileMenu.addEventListener("change", () => {
+    menuOpen(false);
+    placeLegalLinks();
+  });
+  legalLinks.addEventListener("click", event => {
+    // Let the dialog return keyboard focus to the visible menu toggle.
+    if (mobileMenu.matches && event.target.closest("button")) menuOpen(false,true);
+  }, true);
   let countedSection = null;
   function countSection() {
     if (privacy.allowed("stats") && analyticsReady && countedSection !== section) {count("section", section); countedSection=section;}
