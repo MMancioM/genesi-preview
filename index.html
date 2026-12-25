@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-NC7cqHL2tCHT7uA40hVtDh9CH9BrnTQ6IbR8Mg+lL8A=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-lY9Cd6D19pADVe+e3FU9XkRODPE+pzDWoM7gkqAzslQ=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
 (async () => {
   if (location.origin !== "https://mmanciom.github.io") return;
   const controller = new AbortController();
@@ -1549,6 +1549,29 @@ window.GENESI_CONTENT = {
 };
 
 "use strict";
+// Shared by the Pages client and the Studio server. Never ingest arbitrary
+// links, audio, extra properties or unrelated items from a remote feed.
+function spotifyFeedRows(data) {
+  if (data?.source !== "spotify" || !Array.isArray(data.releases) || !data.releases.length ||
+      data.releases.length>3000) throw Error("Invalid music feed");
+  const ids=new Set(), links=new Set();
+  return data.releases.map(row=>{
+    const {id,title,artist,label,releaseDate,year,genre,url,cover}=row;
+    if (typeof id!=="string" || !/^[a-z0-9][a-z0-9-]{0,99}$/.test(id) || ids.has(id) || links.has(url) ||
+        [title,artist,label].some(s=>typeof s!=="string" || !s.trim() || s.length>300) ||
+        (genre!=null && (typeof genre!=="string" || genre.length>100)) ||
+        typeof url!=="string" || !/^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]{22}$/.test(url) ||
+        typeof cover!=="string" || !/^https:\/\/(?:image-cdn-(?:ak|fa)\.spotifycdn\.com|i\.scdn\.co)\/image\/[a-f0-9]+$/.test(cover) ||
+        typeof releaseDate!=="string" || !/^\d{4}-\d{2}-\d{2}$/.test(releaseDate) ||
+        new Date(releaseDate).toISOString().slice(0,10)!==releaseDate ||
+        Number(releaseDate.slice(0,4))!==year || year<2023 || /\bextended\b/i.test(title))
+      throw Error("Invalid music entry");
+    ids.add(id); links.add(url);
+    return {id,title,artist,label,releaseDate,year,genre,url,cover};
+  }).sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate));
+}
+
+"use strict";
 window.genesiPrivacy = (() => {
   const {t} = window.genesiLanguage;
   const keys = ["stats", "art", "sc", "yt"];
@@ -2388,6 +2411,25 @@ window.genesiPrivacy = (() => {
   updateVideo();
   document.querySelectorAll("[data-carousel]").forEach(connectRail);
   if (tourEndpoint) {refreshTour();setInterval(refreshTour,60000);}
+  if (pagesTour) {
+    let refreshing=false;
+    const refreshMusic=async()=>{
+      if (refreshing || document.hidden) return;
+      refreshing=true;
+      try {
+        const response=await fetch("./releases.json",{cache:"no-cache",signal:AbortSignal.timeout(8000)});
+        if (!response.ok) return;
+        const rows=spotifyFeedRows(await response.json());
+        if (!discography.every(t=>rows.some(row=>row.id===t.id))) return;
+        if (rows.length===discography.length && rows.every((t,i)=>Object.keys(t).every(k=>t[k]===discography[i][k]))) return;
+        discography=rows;
+        renderReleases();
+      } catch { /* Keep the last complete catalog when offline. */ }
+      finally {refreshing=false;}
+    };
+    refreshMusic();
+    setInterval(refreshMusic,15*60*1000);
+  }
   if(useStudio)fetch("./api/library",{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).then(data=>{
     analyticsReady = data?.analytics === true;
     countSection();
@@ -2402,6 +2444,11 @@ window.genesiPrivacy = (() => {
         audio:item.src || original?.audio});
     }
     tracks = [...map.values()];
+    if (data.releases?.length) {
+      const published=new Map(discography.map(t=>[t.id,t]));
+      for (const t of data.releases) published.set(t.id,t);
+      discography=[...published.values()];
+    }
     const catalogue = new Map(discography.filter(t=>!hidden.has(t.id)).map(t=>[t.id,t]));
     for (const item of data.items.filter(x=>x.kind==="track" && !hidden.has(x.id))) {
       const t = catalogue.get(item.id);
