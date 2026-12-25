@@ -156,9 +156,12 @@ h1 {width:min(43vw,48svh,540px)}
 .media-card strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
 .release-info p,.media-card small {font-size:.845rem;line-height:1.4;color:var(--dim)}
 .release-info p {margin-top:4px}
-.release-info {display:flex;flex-direction:column;flex:1;overflow-wrap:anywhere}
+.release-info {container-type:inline-size;display:flex;flex-direction:column;flex:1;overflow-wrap:anywhere}
 .release-info strong {text-wrap:pretty}
-.release-label {margin-top:4px;font-size:.74rem;line-height:1.35;color:#a6a6ab;letter-spacing:.015em}
+.release-label {margin-top:auto;padding-top:5px;font-size:.74rem;line-height:1.35;color:#a6a6ab;letter-spacing:.015em}
+@container (max-width: 11rem) {
+  .release-label {min-height:calc(2lh + 5px)}
+}
 .media-card img,.motif {transition:transform .4s}
 @media(hover:hover) {
   .media-card:hover img,.release-card:hover .motif {transform:scale(1.045)}
