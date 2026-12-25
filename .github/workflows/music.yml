@@ -1,0 +1,213 @@
+name: Sync GENESI music
+on:
+  schedule:
+    - cron: "37 * * * *"
+  workflow_dispatch:
+    inputs:
+      genres:
+        description: "Optional Studio genre updates (JSON)"
+        required: false
+        default: "{}"
+        type: string
+  push:
+    branches: [main]
+    paths: ['.github/workflows/music.yml']
+
+permissions:
+  contents: write
+  pages: write
+concurrency: genesi-music
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - name: Read current public catalog
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/contents/releases.json?ref=main" > current.json
+          jq -er .content current.json | base64 -d > previous.json
+      - name: Update GENESI metadata from Spotify
+        shell: bash
+        env:
+          SPOTIFY_CLIENT_ID: ${{ secrets.SPOTIFY_CLIENT_ID }}
+          SPOTIFY_CLIENT_SECRET: ${{ secrets.SPOTIFY_CLIENT_SECRET }}
+          GENRE_UPDATES: ${{ inputs.genres }}
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import {setTimeout as delay} from "node:timers/promises";
+          export const isSpotifyLink = url => /^https:\/\/open\.spotify\.com\/track\/[A-Za-z0-9]{22}$/.test(url);
+          export const isSpotifyImage = url => /^https:\/\/(?:image-cdn-(?:ak|fa)\.spotifycdn\.com|i\.scdn\.co)\/image\/[a-f0-9]+$/.test(url);
+          const artistId = "4OG9hOPsfAEziKvOJj2SG7";
+          const albumPath = "artists/" + artistId + "/albums";
+
+          const validId = id => /^[A-Za-z0-9]{22}$/.test(id);
+          const isGenesi = track => track.artists?.some(artist => artist.id === artistId);
+
+          async function json(response) {
+            if (!response.ok) {
+              const retry = Number(response.headers.get("retry-after"));
+              const error = new Error("Spotify HTTP " + response.status + (retry ? " (riprova tra " + retry + " s)" : ""));
+              error.status = response.status;
+              throw error;
+            }
+            return response.json();
+          }
+
+          // App credentials only. No listener login, account data, audio or playback.
+          export async function fetchReleases(id, secret, request = fetch) {
+            if (!id || !secret) throw Error("Credenziali Spotify assenti");
+            const auth = await json(await request("https://accounts.spotify.com/api/token", {
+              method:"POST", redirect:"error", signal:AbortSignal.timeout(15000),
+              headers:{Authorization:"Basic " + Buffer.from(id + ":" + secret).toString("base64"),
+                "Content-Type":"application/x-www-form-urlencoded"},
+              body:"grant_type=client_credentials"
+            }));
+            if (!auth.access_token) throw Error("Token Spotify assente");
+            const get = async path => json(await request("https://api.spotify.com/v1/" + path, {
+              headers:{Authorization:"Bearer " + auth.access_token}, redirect:"error", signal:AbortSignal.timeout(15000)
+            }));
+            const today = new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Rome"}).format(new Date());
+            const albums = new Set();
+            for (let offset=0; offset<1000;) {
+              const page = await get(albumPath + "?market=IT&include_groups=album,single&limit=10&offset=" + offset);
+              for (const album of page.items) {
+                if (!validId(album.id)) throw Error("ID album non valido");
+                if (!/^\d{4}-\d{2}-\d{2}$/.test(album.release_date)) throw Error("Data Spotify incompleta");
+                if (album.release_date >= "2023" && album.release_date <= today) albums.add(album.id);
+              }
+              if (!page.next) {
+                if (page.total > offset+page.items.length) throw Error("Risposta parziale");
+                break;
+              }
+              if (!page.items.length) throw Error("Paginazione album incompleta");
+              offset += page.items.length;
+              if (offset >= 1000) throw Error("Paginazione album incompleta");
+            }
+            const tracks = new Map();
+            for (const id of albums) {
+              const album = await get("albums/" + id + "?market=IT");
+              if (album.id && album.id !== id) throw Error("Album errato");
+              const cover = album.images.find(image => image.url.startsWith("https://i.scdn.co/image/"))?.url;
+              let page = album.tracks;
+              let offset = 0;
+              while (true) {
+                for (const track of page.items) {
+                  if (!isGenesi(track) || !validId(track.id)) continue;
+                  const previous = tracks.get(track.id);
+                  if (previous && previous.releaseDate <= album.release_date) continue;
+                  tracks.set(track.id, {
+                    spotifyId:track.id, title:track.name, artist:track.artists.map(a=>a.name).join(", "),
+                    releaseDate:album.release_date, year:Number(album.release_date.slice(0,4)),
+                    label:album.label, cover, url:"https://open.spotify.com/track/" + track.id
+                  });
+                }
+                if (!page.next) {
+                  if (page.total > offset+page.items.length) throw Error("Risposta parziale");
+                  break;
+                }
+                if (!page.items.length || offset>=1000) throw Error("Paginazione tracce incompleta");
+                offset += page.items.length;
+                page = await get("albums/" + id + "/tracks?market=IT&limit=10&offset=" + offset);
+              }
+              if (request === fetch) await delay(180);
+            }
+            if (!tracks.size) throw Error("Catalogo Spotify vuoto");
+            return [...tracks.values()].sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate));
+          }
+
+
+          // Keep editorial credits and stable IDs across reissues. A temporarily missing
+          // album must not erase a curated release or its Studio overrides.
+          export function localReleases(published, tracks) {
+            const normal = s => s.normalize("NFKC").trim().toLowerCase();
+            const credit = s => normal(s).replace(/\b(feat\.?|featuring|ft)\b/g,"").replace(/[^\p{L}\p{N}]/gu,"");
+            const keyOf = t => JSON.stringify([normal(t.title),credit(t.artist)]);
+            const known = new Map(published.map(row=>[row.url,row]));
+            const aliases = new Map(published.map(row=>[keyOf(row),row]));
+            const result = new Map(published.map(t=>[t.id,t]));
+            // Prefer known Spotify IDs when both a single and an EP carry the recording.
+            const seen = new Set();
+            for (const track of [...tracks].sort((a,b)=>Number(known.has(b.url))-Number(known.has(a.url))
+                || a.releaseDate.localeCompare(b.releaseDate))) {
+              if (/\bextended\b/i.test(track.title)) continue;
+              const key = keyOf(track);
+              if (seen.has(key)) continue;
+              seen.add(key);
+              const curated = known.get(track.url);
+              if (!curated && aliases.has(key)) continue;
+              const id = curated?.id || "spotify-"+track.spotifyId.toLowerCase();
+              const label = track.label || curated?.label;
+              result.set(id, {
+                id,title:track.title,
+                artist:curated && credit(curated.artist)===credit(track.artist) ? curated.artist : track.artist,
+                releaseDate:track.releaseDate, genre:curated?.genre, url:track.url,
+                cover:curated?.cover && curated.cover.slice(-24)===track.cover?.slice(-24) ? curated.cover : track.cover || curated?.cover,
+                label:curated?.label && normal(curated.label)===normal(label) ? curated.label : label,
+                year:track.year
+              });
+            }
+            return [...result.values()].sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate));
+          }
+
+          import {readFile,writeFile} from "node:fs/promises";
+
+
+
+          export function renderFeed(previous,tracks,genres,overrides={}) {
+            if(previous?.source!=="spotify" || !Array.isArray(previous.releases) || !previous.releases.length)
+              throw Error("Invalid previous release list");
+            const releases = localReleases(previous.releases,tracks);
+            const ids = new Set(), urls = new Set();
+            for (const row of releases) {
+              if (Object.hasOwn(overrides,row.id)) row.genre=overrides[row.id];
+              if (!/^[a-z0-9][a-z0-9-]{0,99}$/.test(row.id) || !isSpotifyLink(row.url) || !isSpotifyImage(row.cover) ||
+                  [row.title,row.artist,row.label].some(v=>typeof v!=="string" || !v.trim() || v.length>300) ||
+                  !/^\d{4}-\d{2}-\d{2}$/.test(row.releaseDate) || new Date(row.releaseDate).toISOString().slice(0,10)!==row.releaseDate ||
+                  row.year!==Number(row.releaseDate.slice(0,4)) || row.year<2023 ||
+                  (row.genre && !genres.includes(row.genre)) || ids.has(row.id) || urls.has(row.url) ||
+                  /\bextended\b/i.test(row.title)) throw Error("Invalid release data");
+              ids.add(row.id);
+              urls.add(row.url);
+            }
+            if (!releases.length || previous.releases.some(t=>!ids.has(t.id))) throw Error("Incomplete release list");
+            return {source:"spotify",releases};
+          }
+
+          export async function syncMusic(genres) {
+            const {SPOTIFY_CLIENT_ID:id,SPOTIFY_CLIENT_SECRET:secret,GENRE_UPDATES} = process.env;
+            const previous = JSON.parse(await readFile("previous.json","utf8"));
+            const tracks = await fetchReleases(id,secret);
+            const feed = renderFeed(previous,tracks,genres,JSON.parse(GENRE_UPDATES || "{}"));
+            const output = JSON.stringify(feed,null,2)+"\n";
+            if(output.includes(secret) || output.includes(id)) throw Error("Unexpected output");
+            await writeFile("releases.json",output);
+            console.log(feed.releases.length+" tracks, "+feed.releases.filter(t=>!t.genre).length+" need a Beatport genre.");
+          }
+
+          try { await syncMusic(["140 / Deep Dubstep / Grime","African","Afro House","Amapiano","Ambient / Experimental","Bass / Club","Bass House","Brazilian Funk","Breaks / Breakbeat / UK Bass","Caribbean","Country","DJ Edits","DJ Tools / Acapellas","Dance / Pop","Deep House","Downtempo","Drum & Bass","Dubstep","Electro (Classic / Detroit / Modern)","Electronica","Funky House","Hard Dance / Hardcore / Neo Rave","Hard Techno","Hip-Hop","House","Indie Dance","Indie Tech","Jackin House","Latin","Latin Electronic","Mainstage","Melodic House & Techno","Minimal / Deep Tech","Nu Disco / Disco","Organic House","Pop","Progressive House","Psy-Trance","R&B","Rock","Tech House","Techno (Peak Time / Driving)","Techno (Raw / Deep / Hypnotic)","Trance (Main Floor)","Trance (Raw / Deep / Hypnotic)","Trap / Future Bass","UK Garage / Bassline"]); } catch (error) {
+            console.error("Music sync failed. Existing catalog preserved.",error.status || "Check Spotify and feed configuration.");
+            process.exitCode = 1;
+          }
+          JS
+      - name: Publish only changed releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if cmp -s previous.json releases.json; then
+            echo "Catalog already up to date." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          base64 -w0 releases.json > encoded
+          jq -n --arg sha "$(jq -er .sha current.json)" --rawfile content encoded \
+            '{branch:"main",message:"Sync GENESI releases from Spotify",sha:$sha,content:$content}' > update.json
+          gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/releases.json" --input update.json --silent
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          echo "Catalog updated. Pages build requested." >> "$GITHUB_STEP_SUMMARY"
