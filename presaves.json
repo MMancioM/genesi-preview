@@ -1,4 +1,17 @@
 {
   "source": "studio",
-  "presaves": []
+  "presaves": [
+    {
+      "id": "presave-a66cdd5c-063f-4724-af81-7c6136f0a1ba",
+      "kind": "presave",
+      "title": "Free Your Mind",
+      "artist": "GENESI, Kevo",
+      "label": "TSZR",
+      "url": "https://google.com/",
+      "releaseDate": "2027-01-15",
+      "year": 2027,
+      "genre": "",
+      "cover": ""
+    }
+  ]
 }
