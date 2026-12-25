@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GrpPMcIkHjfxA13n70t4rd2m80y5Tq/++lK+SOBt1Ho=' 'sha256-DjCwFitiDOupaFKWIGq/3BBA+/Bn4q7EKhTNBj3mPik=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-liMjQmVHXWoKqmFA458tbUE+uerjgAHP06QNlwLbYOs=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
 // Local diagnostics. Only pass constant descriptions, never exception messages,
 // request bodies, DOM text, URLs, credentials or form values.
 (() => {
   const entries=[];
   const files=new Set(["app.js","catalog.js","language.js","privacy.js","music.js","diagnostics.js",
-    "studio.js","genres.js","style.css","studio.css","index.html","home.mp4","hero.mp4","releases.json","shows.json"]);
+    "studio.js","genres.js","style.css","studio.css","index.html","home.mp4","hero.mp4","releases.json","shows.json","presaves.json","presaves.js"]);
   const types=new Set(["TypeError","SyntaxError","ReferenceError","RangeError","URIError","AbortError",
     "NotAllowedError","NotSupportedError","TimeoutError","NetworkError","SecurityError","QuotaExceededError","Error"]);
   const stages={
     configuration:"Configurazione",prepare:"Preparazione",dispatch:"Avvio su GitHub",tracking:"Registrazione esecuzione",
     status:"Stato su GitHub",workflow:"Esecuzione su GitHub",download:"Lettura file pubblicato",
     validate:"Verifica dati",save:"Salvataggio",library:"Lettura archivio",request:"Invio richiesta",
-    parse:"Lettura risposta",render:"Visualizzazione",upload:"Caricamento",audience:"Statistiche"
+    parse:"Lettura risposta",render:"Visualizzazione",upload:"Caricamento",presaves:"Pre Save",audience:"Statistiche"
   };
   const outcomes=["success","failure","cancelled","skipped","timed_out","action_required","neutral","stale","startup_failure"];
   function fileName(value) {
@@ -245,6 +245,10 @@ h1 {width:min(43vw,48svh,540px)}
 .release-card:hover,.media-card:hover {color:var(--accent)}
 .release-img,.media-photo {width:100%;border-radius:12px;isolation:isolate;overflow:hidden;position:relative}
 .release-img {aspect-ratio:1}
+.presave-tag {position:absolute;z-index:2;inset:clamp(7px,.8vw,11px) auto auto clamp(7px,.8vw,11px);
+  display:inline-flex;align-items:center;padding:.5em .8em;border-radius:20px;pointer-events:none;
+  background:var(--accent);color:var(--ink);font-size:clamp(.65rem,.82vw,.75rem);
+  font-weight:750;line-height:1;letter-spacing:.015em;box-shadow:0 2px 8px #0003}
 .release-info,.media-card small {margin-top:13px}
 .release-info strong,.media-card strong {font-size:clamp(1.02rem,1.3vw,1.3rem);line-height:1.22;letter-spacing:-.035em;font-weight:650}
 .media-card strong {overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
@@ -1680,6 +1684,32 @@ function tourFeedRows(data) {
   });
 }
 
+// Pre-saves are editorial links, separate from audio and Spotify metadata.
+// This allowlist is shared by Studio, the publishing workflow and Pages.
+function preSaveId(value) {
+  return typeof value==="string" && /^presave-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+}
+function preSaveRow(input) {
+  const {id,title,artist,url,releaseDate="",genre="",label="",cover=""}=input;
+  if (!preSaveId(id) || [title,artist,label,genre].some(s=>typeof s!=="string" || s.length>180) ||
+      !title.trim() || !artist.trim() || typeof url!=="string" || url.length>1800 ||
+      !/^https:\/\//i.test(url)) throw Error("Invalid pre-save");
+  const link=new URL(url);
+  if(link.protocol!=="https:" || !link.hostname || link.username || link.password) throw Error("Invalid link");
+  if(typeof releaseDate!=="string" || (releaseDate && (!/^\d{4}-\d{2}-\d{2}$/.test(releaseDate) ||
+      new Date(releaseDate).toISOString().slice(0,10)!==releaseDate))) throw Error("Invalid date");
+  if(typeof cover!=="string" || cover.length>54000 ||
+    (cover && !/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(cover))) throw Error("Invalid image");
+  return {id,kind:"presave",title:title.trim(),artist:artist.trim(),label:label.trim(),url:link.href,
+    releaseDate,year:releaseDate?Number(releaseDate.slice(0,4)):null,genre,cover};
+}
+function preSaveRows(data) {
+  if(data?.source!=="studio" || !Array.isArray(data.presaves)) throw Error("Invalid pre-save list");
+  const rows=data.presaves.map(preSaveRow);
+  if(new Set(rows.map(t=>t.id)).size!==rows.length) throw Error("Duplicate pre-save");
+  return rows;
+}
+
 "use strict";
 window.genesiPrivacy = (() => {
   const {t} = window.genesiLanguage;
@@ -1845,7 +1875,7 @@ window.genesiPrivacy = (() => {
   function photo(parent, src, eager = false) {
     if (!src) return;
     const url = new URL(src, location.href);
-    if (url.origin !== location.origin && !(privacy.allowed("art") && artworkHosts.has(url.hostname) && url.protocol === "https:")) return;
+    if (!src.startsWith("data:image/jpeg;base64,/9j/") && url.origin !== location.origin && !(privacy.allowed("art") && artworkHosts.has(url.hostname) && url.protocol === "https:")) return;
     const img = new Image(); img.alt = ""; img.decoding = "async"; img.loading = eager ? "eager" : "lazy";
     img.addEventListener("error", () => img.remove(), {once:true});
     img.referrerPolicy = "no-referrer"; img.src = src; parent.append(img);
@@ -1870,6 +1900,7 @@ window.genesiPrivacy = (() => {
     photo(parent, track.cover, eager);
   }
   let tracks = [...content.tracks];
+  let presaves = [];
   let discography = [...(content.releases || content.tracks)];
   let media = [...content.media];
   let current = 0, playing = false, muted = false, wantsPlay = false, epoch = 0;
@@ -2213,22 +2244,29 @@ window.genesiPrivacy = (() => {
 
   const spotifyRelease = t => t.url?.startsWith("https://open.spotify.com/track/");
   function releaseLabel(t) {
-    const action = spotifyRelease(t) ? translate("Apri su Spotify","Open on Spotify")
+    const action = t.kind==="presave" ? "Pre Save" : spotifyRelease(t) ? translate("Apri su Spotify","Open on Spotify")
       : translate("Ascolta sulle piattaforme","Listen on music platforms");
     return [t.title,t.artist,t.label,t.year,t.genre,action].filter(Boolean).join(" · ");
   }
   function renderReleases() {
     const date = t => t.releaseDate || String(t.year || "");
     const visibleReleases = discography.filter(t=>!/\bextended\b/i.test(t.title));
-    releaseCards = visibleReleases.sort((a,b)=>date(b).localeCompare(date(a))).map(t=>{
+    visibleReleases.sort((a,b)=>date(b).localeCompare(date(a)));
+    visibleReleases.unshift(...presaves);
+    releaseCards = visibleReleases.map(t=>{
       const a=external(t.url||t.soundcloud||t.audio,null,"release-card");
       a.setAttribute("aria-label",releaseLabel(t));
       a.addEventListener("click", () => count("listen", t.id));
       const cover=element("div","release-img"); artwork(cover,t);
+      if (t.kind==="presave") {
+        const tag=element("span","presave-tag","Pre Save");
+        tag.setAttribute("aria-hidden","true");
+        cover.append(tag);
+      }
       const info=element("div","release-info");info.append(element("strong",null,t.title),element("p",null,t.artist));
       if (t.label) info.append(element("small","release-label",t.label));
       a.append(cover,info);
-      return {card:a, track:t, searchText:normalizeSearch([t.title,t.artist,t.label,t.year,t.genre].filter(Boolean).join(" "))};
+      return {card:a, track:t, searchText:normalizeSearch([t.title,t.artist,t.label,t.year,t.genre,t.kind==="presave"?"pre save presave":""].filter(Boolean).join(" "))};
     });
     byId("releases").replaceChildren(...releaseCards.map(({card}) => card));
     const firstYear = 2023;
@@ -2542,11 +2580,15 @@ window.genesiPrivacy = (() => {
         apply(rows);
         log("info",area,"File pubblicato caricato",{file,http,totale:rows.length,ms:Date.now()-start});
       } catch (error) {
-        log("error",area,stage==="render"?"Errore di visualizzazione":"File non disponibile o non valido. Uso la copia inclusa nella pagina.",
+        log("error",area,stage==="render"?"Errore di visualizzazione":file==="presaves.json"?"Pre Save non disponibili":"File non disponibile o non valido. Uso la copia inclusa nella pagina.",
           {file,http,stage,type:error?.name,ms:Date.now()-start});
       }
     }
     readFeed("Bandsintown","shows.json",tourFeedRows,useSavedShows);
+    readFeed("Pre Save","presaves.json",preSaveRows,rows=>{
+      presaves=rows;
+      if (rows.length) renderReleases();
+    });
     readFeed("Spotify","releases.json",data=>{
       const rows=spotifyFeedRows(data);
       if (!discography.every(t=>rows.some(row=>row.id===t.id))) throw Error("Incomplete feed");
@@ -2579,6 +2621,7 @@ window.genesiPrivacy = (() => {
     analyticsReady = data?.analytics === true;
     countSection();
     useSavedShows(data?.shows);
+    if (data.presaves?.length) presaves=data.presaves.map(preSaveRow);
     const selected = tracks[current];
     const hidden = new Set(data.hiddenIds);
     const map = new Map(tracks.filter(track=>!hidden.has(track.id)).map(track=>[track.id,track]));
