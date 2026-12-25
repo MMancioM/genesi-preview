@@ -1,16 +1,15 @@
 name: Sync GENESI shows
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "17 * * * *"
 
 permissions:
   contents: write
   pages: write
-concurrency: genesi-tour
+concurrency: genesi-studio-publication
 
 jobs:
   sync:
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -22,7 +21,7 @@ jobs:
           set -euo pipefail
           if [[ -z "$BANDSINTOWN_APP_ID" ]]; then
             echo "Configure the BANDSINTOWN_APP_ID repository secret to enable syncing."
-            exit 0
+            exit 1
           fi
           node --input-type=module <<'JS'
           // The artist ID is stable even if the display name changes.
