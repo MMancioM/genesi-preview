@@ -1,7 +1,5 @@
 name: Sync GENESI music
 on:
-  schedule:
-    - cron: "37 * * * *"
   workflow_dispatch:
     inputs:
       genres:
@@ -9,14 +7,11 @@ on:
         required: false
         default: "{}"
         type: string
-  push:
-    branches: [main]
-    paths: ['.github/workflows/music.yml']
 
 permissions:
   contents: write
   pages: write
-concurrency: genesi-music
+concurrency: genesi-studio-publication
 jobs:
   sync:
     if: github.ref == 'refs/heads/main'
