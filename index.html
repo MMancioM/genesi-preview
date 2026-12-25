@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-RrHAt9bcc4CGpoCmZ67PVmhjZe4v3B4OGJM/UGWknqk=' 'sha256-4DOoyYKfaIhMvxTlZA6IaVXH5SqJPJ2AYLe3+ENTaT8=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-4DOoyYKfaIhMvxTlZA6IaVXH5SqJPJ2AYLe3+ENTaT8=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
 (async () => {
   if (location.origin !== "https://mmanciom.github.io") return;
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 2500);
+  // Never block the page. Allow a cold connection to complete on mobile.
+  const timeout = setTimeout(() => controller.abort(), 8000);
   try {
     const response = await fetch("https://get.geojs.io/v1/ip/country", {
       credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
