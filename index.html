@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-NAlDJO6p9o5Wb9TeDErhctDI360/2J0bonNz3/m53Ik=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-tyBLakh8Q6RjvfgPnmTi+P0YHet8l9R6KHbUFTTXa2A=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
 (async () => {
   if (location.origin !== "https://mmanciom.github.io") return;
   const controller = new AbortController();
@@ -158,13 +158,6 @@ h1 {width:min(43vw,48svh,540px)}
 .release-info p {margin-top:4px}
 .release-info {display:flex;flex-direction:column;flex:1;overflow-wrap:anywhere}
 .release-info strong {text-wrap:pretty}
-.release-info p {padding-bottom:10px}
-.release-meta {display:flex;align-items:flex-start;gap:6px;margin-top:auto;font-size:.74rem;line-height:1.35;color:#cccacb}
-.release-meta .icon {flex:none;width:16px;height:16px;color:#fff}
-.release-meta time {font-variant-numeric:tabular-nums}
-.release-meta time+span {padding-left:9px;position:relative}
-.release-meta time+span:before {content:"";position:absolute;left:0;top:.56em;width:3px;height:3px;border-radius:50%;background:currentColor}
-.release-card:hover .release-meta .icon {color:#1ed760}
 .media-card img,.motif {transition:transform .4s}
 @media(hover:hover) {
   .media-card:hover img,.release-card:hover .motif {transform:scale(1.045)}
@@ -706,9 +699,9 @@ body:has(dialog[open]) {overflow:hidden}
   </div>
   <div class="music-tools">
     <div id="search-box" class="music-search" hidden role="search" aria-label="Cerca nella discografia" data-en-aria-label="Search the discography">
-        <label class="sr-only" for="release-search"><span data-en="Search by title or artist">Cerca per titolo o artista</span></label>
+        <label class="sr-only" for="release-search"><span data-en="Title, artist, year or genre">Titolo, artista, anno o genere</span></label>
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="release-search" type="search" placeholder="Cerca per titolo o artista" data-en-placeholder="Search by title or artist" autocomplete="off" spellcheck="false" aria-controls="releases">
+        <input id="release-search" type="search" placeholder="Titolo, artista, anno o genere" data-en-placeholder="Title, artist, year or genre" autocomplete="off" spellcheck="false" aria-controls="releases">
       </div>
 
     <div class="release-filters" id="release-filters" hidden>
@@ -1129,16 +1122,6 @@ window.GENESI_CONTENT = {
       "year": 2025
     },
     {
-      "id": "call-you-back-extended",
-      "title": "Call You Back - Extended Mix",
-      "artist": "Layton Giordani, GENESI & Be No Rain",
-      "releaseDate": "2025-10-17",
-      "genre": "Indie Tech",
-      "url": "https://open.spotify.com/track/59My8nnOCitevq2DuAjCux",
-      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02c674737de68093c8c90e6ce9",
-      "year": 2025
-    },
-    {
       "id": "loveless",
       "title": "Loveless - GENESI Remix",
       "artist": "Gorgon City & GENESI",
@@ -1259,16 +1242,6 @@ window.GENESI_CONTENT = {
       "year": 2025
     },
     {
-      "id": "nomacita-extended",
-      "title": "Nomacita - Extended",
-      "artist": "Miss Monique, GENESI & Carl Bee",
-      "releaseDate": "2025-01-10",
-      "genre": "Indie Tech",
-      "url": "https://open.spotify.com/track/4F22okU4QviEDo6VrhRRKQ",
-      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02748ea95f261700c23caa2089",
-      "year": 2025
-    },
-    {
       "id": "pressure",
       "title": "Pressure",
       "artist": "GENESI & Laherte",
@@ -1346,26 +1319,6 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/2R4zEYaFpPbKxBbQceH6yw",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e025001ecdf9330932451244235",
-      "year": 2024
-    },
-    {
-      "id": "stoppin-extended",
-      "title": "Stoppin - Extended Mix",
-      "artist": "GENESI",
-      "releaseDate": "2024-04-05",
-      "genre": "Tech House",
-      "url": "https://open.spotify.com/track/1MWzDt0c59rcot0I4OzWbn",
-      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0279e851616eb79c290967520c",
-      "year": 2024
-    },
-    {
-      "id": "stoppin-instrumental",
-      "title": "Stoppin - Extended Instrumental Mix",
-      "artist": "GENESI",
-      "releaseDate": "2024-04-05",
-      "genre": "Tech House",
-      "url": "https://open.spotify.com/track/3sXEEuWogvB0hIJbcyF7M7",
-      "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0279e851616eb79c290967520c",
       "year": 2024
     },
     {
@@ -2069,30 +2022,21 @@ window.genesiPrivacy = (() => {
   }
   function renderReleases() {
     const date = t => t.releaseDate || String(t.year || "");
-    releaseCards = [...discography].sort((a,b)=>date(b).localeCompare(date(a))).map(t=>{
+    const visibleReleases = discography.filter(t=>!/\bextended\b/i.test(t.title));
+    releaseCards = visibleReleases.sort((a,b)=>date(b).localeCompare(date(a))).map(t=>{
       const a=external(t.url||t.soundcloud||t.audio,null,"release-card");
       a.setAttribute("aria-label",releaseLabel(t));
       a.addEventListener("click", () => count("listen", t.id));
       const cover=element("div","release-img"); artwork(cover,t);
       const info=element("div","release-info");info.append(element("strong",null,t.title),element("p",null,t.artist));
-      const meta=element("small","release-meta");
-      if (spotifyRelease(t)) meta.append(icon("spotify"));
-      if (t.year) {
-        const year = element("time",null,t.year);
-        year.dateTime = t.releaseDate || String(t.year);
-        meta.append(year);
-      }
-      if (t.genre) meta.append(element("span",null,t.genre));
-      if (t.year || t.genre || spotifyRelease(t)) info.append(meta);
-      a.title = [t.title, t.artist, t.releaseDate || t.year, t.label, t.genre].filter(Boolean).join(" · ");
       a.append(cover,info);
-      return {card:a, track:t, searchText:normalizeSearch(t.title + " " + t.artist)};
+      return {card:a, track:t, searchText:normalizeSearch([t.title,t.artist,t.year,t.genre].filter(Boolean).join(" "))};
     });
     byId("releases").replaceChildren(...releaseCards.map(({card}) => card));
     const firstYear = 2023;
-    const lastYear = Math.max(firstYear, new Date().getFullYear(), ...discography.map(t => t.year || firstYear));
+    const lastYear = Math.max(firstYear, new Date().getFullYear(), ...visibleReleases.map(t => t.year || firstYear));
     const years = Array.from({length:lastYear - firstYear + 1}, (_, index) => lastYear - index);
-    const genres = [...new Set(discography.map(t => t.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en"));
+    const genres = [...new Set(visibleReleases.map(t => t.genre).filter(Boolean))].sort((a, b) => a.localeCompare(b, "en"));
     for (const genre of selectedGenres) {
       if (!genres.includes(genre)) selectedGenres.delete(genre);
     }
