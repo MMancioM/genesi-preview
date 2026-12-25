@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-tyBLakh8Q6RjvfgPnmTi+P0YHet8l9R6KHbUFTTXa2A=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-NC7cqHL2tCHT7uA40hVtDh9CH9BrnTQ6IbR8Mg+lL8A=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
 (async () => {
   if (location.origin !== "https://mmanciom.github.io") return;
   const controller = new AbortController();
@@ -158,6 +158,7 @@ h1 {width:min(43vw,48svh,540px)}
 .release-info p {margin-top:4px}
 .release-info {display:flex;flex-direction:column;flex:1;overflow-wrap:anywhere}
 .release-info strong {text-wrap:pretty}
+.release-label {margin-top:4px;font-size:.74rem;line-height:1.35;color:#a6a6ab;letter-spacing:.015em}
 .media-card img,.motif {transition:transform .4s}
 @media(hover:hover) {
   .media-card:hover img,.release-card:hover .motif {transform:scale(1.045)}
@@ -699,9 +700,9 @@ body:has(dialog[open]) {overflow:hidden}
   </div>
   <div class="music-tools">
     <div id="search-box" class="music-search" hidden role="search" aria-label="Cerca nella discografia" data-en-aria-label="Search the discography">
-        <label class="sr-only" for="release-search"><span data-en="Title, artist, year or genre">Titolo, artista, anno o genere</span></label>
+        <label class="sr-only" for="release-search"><span data-en="Title, artist, label, year or genre">Titolo, artista, etichetta, anno o genere</span></label>
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <input id="release-search" type="search" placeholder="Titolo, artista, anno o genere" data-en-placeholder="Title, artist, year or genre" autocomplete="off" spellcheck="false" aria-controls="releases">
+        <input id="release-search" type="search" placeholder="Titolo, artista, etichetta…" data-en-placeholder="Title, artist, label…" autocomplete="off" spellcheck="false" aria-controls="releases">
       </div>
 
     <div class="release-filters" id="release-filters" hidden>
@@ -999,6 +1000,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/1zd399RPr17ZmWchXsyinX",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0201cd3c808a1f63412101cbe0",
+      "label": "REALM Records",
       "year": 2026
     },
     {
@@ -1009,6 +1011,7 @@ window.GENESI_CONTENT = {
       "genre": "Bass House",
       "url": "https://open.spotify.com/track/1yDDPlPE0qNVpR1rPp7gZH",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02defd80351d32d0bb3475a244",
+      "label": "Disorder",
       "year": 2026
     },
     {
@@ -1019,6 +1022,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/2vXLAk4PXwX6MFdyaiZ3Xg",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b3b6816fb46f6fccd7a94d7f",
+      "label": "X Recordings",
       "year": 2026
     },
     {
@@ -1029,6 +1033,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/5dqxpUOTOEE2hzi5dDgjyW",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02400f97f9f8872e946cb2facc",
+      "label": "Diynamic Music",
       "year": 2026
     },
     {
@@ -1039,6 +1044,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/0O6cfLqYNBRTxmSGABWsxc",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e020ae02f52da401566e517e6bf",
+      "label": "Diynamic Music",
       "year": 2026
     },
     {
@@ -1049,6 +1055,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/3lWoiRZaFFqsFWIA1zYsx0",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0257f07bde8f38d3b5f294502c",
+      "label": "Insomniac Records",
       "year": 2026
     },
     {
@@ -1059,6 +1066,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/5hYSsLVQ6Isk6YZrnsBj4E",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e020ae8f6f5fa542174ba75386c",
+      "label": "broke",
       "year": 2026
     },
     {
@@ -1069,6 +1077,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/7G0NzjUvupxaqzaJYbIvhC",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02fd79470d9cf7cf2c1924393b",
+      "label": "AETERNA Records",
       "year": 2026
     },
     {
@@ -1079,6 +1088,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/5BJ0J3mha2aZllDzAgkFmD",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021122a151be4748ce39f97755",
+      "label": "Drumcode",
       "year": 2026
     },
     {
@@ -1089,6 +1099,7 @@ window.GENESI_CONTENT = {
       "genre": "Bass House",
       "url": "https://open.spotify.com/track/0PGvfFmwTWqh3LfiIcac1j",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0256c3cb2d18faf275907a8594",
+      "label": "Arcane Music",
       "year": 2026
     },
     {
@@ -1099,6 +1110,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/120mDtKiJCZJr9385kKavh",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0256c3cb2d18faf275907a8594",
+      "label": "Arcane Music",
       "year": 2026
     },
     {
@@ -1109,6 +1121,7 @@ window.GENESI_CONTENT = {
       "genre": "Dance / Pop",
       "url": "https://open.spotify.com/track/1VlvEFva1mPVfNTMRK8UEz",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a120685955a5d57ddc7bc667",
+      "label": "Disorder",
       "year": 2025
     },
     {
@@ -1119,6 +1132,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/2ekExy59TFiZ1IeQci7MvB",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02c674737de68093c8c90e6ce9",
+      "label": "MADMINDS",
       "year": 2025
     },
     {
@@ -1129,6 +1143,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/0vRT7udpIDKttJRdp6OJr3",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e025bbb5c7da7926f23d700078d",
+      "label": "REALM Records",
       "year": 2025
     },
     {
@@ -1139,6 +1154,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/1y4TYozBU3YYf8WOaisCd0",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e027883fd4dae33e79dbe222018",
+      "label": "Truesoul",
       "year": 2025
     },
     {
@@ -1149,6 +1165,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/2pGybTaIPRo3IHjqXnVAkV",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029e3d3c6692bf11f283a7a1d0",
+      "label": "Diynamic Music",
       "year": 2025
     },
     {
@@ -1159,6 +1176,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/0StHS4Y7u7ArESniK9jtWL",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e029e3d3c6692bf11f283a7a1d0",
+      "label": "Diynamic Music",
       "year": 2025
     },
     {
@@ -1169,6 +1187,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/47zDxNrio5k8A6opEFjTX7",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e029e3d3c6692bf11f283a7a1d0",
+      "label": "Diynamic Music",
       "year": 2025
     },
     {
@@ -1179,6 +1198,7 @@ window.GENESI_CONTENT = {
       "genre": "Dance / Pop",
       "url": "https://open.spotify.com/track/6Vmw2zW2cchWRSySsljAUo",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02117b17cb1695ca088ced2123",
+      "label": "Disorder",
       "year": 2025
     },
     {
@@ -1189,6 +1209,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/2zfWwqiWzmXRsyICIDbwGW",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e020abe5a9a445796fd9b7e84ac",
+      "label": "Insomniac Records",
       "year": 2025
     },
     {
@@ -1199,6 +1220,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/4w3dp65mVEKvTHeKZ7U2l8",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02b6aefe9a06c0ea923634eeb4",
+      "label": "Diynamic Music",
       "year": 2025
     },
     {
@@ -1209,6 +1231,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/7rOyx4MPTdqU1N6itt3LfC",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02df3d31af639305aac005d230",
+      "label": "Diynamic Music",
       "year": 2025
     },
     {
@@ -1219,6 +1242,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/4eViMXso5BVAmPD1b3fHyw",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02df3d31af639305aac005d230",
+      "label": "Diynamic Music",
       "year": 2025
     },
     {
@@ -1229,6 +1253,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/4MKqROsy64whz0A1YyCXGE",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e028a984d1db705b43e56388913",
+      "label": "REALM Records",
       "year": 2025
     },
     {
@@ -1239,6 +1264,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/4NjCBS4wF0lFO5wbYBQuIt",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02b20dfa09b850a589a52950e7",
+      "label": "AETERNA Records",
       "year": 2025
     },
     {
@@ -1249,6 +1275,7 @@ window.GENESI_CONTENT = {
       "genre": "Dance / Pop",
       "url": "https://open.spotify.com/track/3wdOS1vNOk05bJyV83etSd",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e02b93662e949ca240d733d26a4",
+      "label": "Catch & Release",
       "year": 2024
     },
     {
@@ -1259,6 +1286,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/10twKAyWOo65jNVvnCOtMo",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021d8650892c1436681f6956b2",
+      "label": "Tomorrowland Music",
       "year": 2024
     },
     {
@@ -1269,6 +1297,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/4E0TqTREPiItCApDcGXyXn",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0205c10119e9590f89cf249f43",
+      "label": "REALM Records",
       "year": 2024
     },
     {
@@ -1279,6 +1308,7 @@ window.GENESI_CONTENT = {
       "genre": "Indie Tech",
       "url": "https://open.spotify.com/track/03GKxRF6EVlokl7zCpxBZm",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e021a4a4f823896d842d1773c02",
+      "label": "Pop Tomorrow",
       "year": 2024
     },
     {
@@ -1289,6 +1319,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/0sC4CNFI8FdKJUDuYPdDiw",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e022c671ca48330f7cf54045c60",
+      "label": "Insomniac Records",
       "year": 2024
     },
     {
@@ -1299,6 +1330,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/62vf6NzgK3vUAG9zQdwYu6",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e027589357acc1ac1606c7e713f",
+      "label": "Siona Records",
       "year": 2024
     },
     {
@@ -1309,6 +1341,7 @@ window.GENESI_CONTENT = {
       "genre": "Melodic House & Techno",
       "url": "https://open.spotify.com/track/4OqzMna5Pk6jgM7gWYs7Jh",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e027589357acc1ac1606c7e713f",
+      "label": "Siona Records",
       "year": 2024
     },
     {
@@ -1319,6 +1352,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/2R4zEYaFpPbKxBbQceH6yw",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e025001ecdf9330932451244235",
+      "label": "AETERNA Records",
       "year": 2024
     },
     {
@@ -1329,6 +1363,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/0t8npNizgWoIJaSPEwayoy",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0279e851616eb79c290967520c",
+      "label": "Cavo Paradiso Records",
       "year": 2024
     },
     {
@@ -1339,6 +1374,7 @@ window.GENESI_CONTENT = {
       "genre": "Bass House",
       "url": "https://open.spotify.com/track/49WMXexA9yViG267eOhxGn",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02292b7f917ba03651190891ec",
+      "label": "AETERNA Records",
       "year": 2024
     },
     {
@@ -1349,6 +1385,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/7LkfF06CRUFC5XqnURku9Z",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02a842b38399204d2c2d61e417",
+      "label": "AETERNA Records",
       "year": 2023
     },
     {
@@ -1359,6 +1396,7 @@ window.GENESI_CONTENT = {
       "genre": "Dance / Pop",
       "url": "https://open.spotify.com/track/0ZrTSNEbi72x7HsbocY5Qv",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e0278905cae2ba4c7a79f488331",
+      "label": "Universal-Island Records Ltd.",
       "year": 2023
     },
     {
@@ -1369,6 +1407,7 @@ window.GENESI_CONTENT = {
       "genre": "Techno (Peak Time / Driving)",
       "url": "https://open.spotify.com/track/1s7j77CrfpOhXf5V3P9gp7",
       "cover": "https://image-cdn-fa.spotifycdn.com/image/ab67616d00001e02b2af1ffe5e1fe10042839a25",
+      "label": "AETERNA Records",
       "year": 2023
     },
     {
@@ -1379,6 +1418,7 @@ window.GENESI_CONTENT = {
       "genre": "Tech House",
       "url": "https://open.spotify.com/track/5ooCfBqZyTB5CTdu1x7S77",
       "cover": "https://image-cdn-ak.spotifycdn.com/image/ab67616d00001e0207ce50fdc62f84f27b8434df",
+      "label": "AETERNA Records",
       "year": 2023
     }
   ],
@@ -2018,7 +2058,7 @@ window.genesiPrivacy = (() => {
   function releaseLabel(t) {
     const action = spotifyRelease(t) ? translate("Apri su Spotify","Open on Spotify")
       : translate("Ascolta sulle piattaforme","Listen on music platforms");
-    return [t.title,t.artist,t.year,t.genre,action].filter(Boolean).join(" · ");
+    return [t.title,t.artist,t.label,t.year,t.genre,action].filter(Boolean).join(" · ");
   }
   function renderReleases() {
     const date = t => t.releaseDate || String(t.year || "");
@@ -2029,8 +2069,9 @@ window.genesiPrivacy = (() => {
       a.addEventListener("click", () => count("listen", t.id));
       const cover=element("div","release-img"); artwork(cover,t);
       const info=element("div","release-info");info.append(element("strong",null,t.title),element("p",null,t.artist));
+      if (t.label) info.append(element("small","release-label",t.label));
       a.append(cover,info);
-      return {card:a, track:t, searchText:normalizeSearch([t.title,t.artist,t.year,t.genre].filter(Boolean).join(" "))};
+      return {card:a, track:t, searchText:normalizeSearch([t.title,t.artist,t.label,t.year,t.genre].filter(Boolean).join(" "))};
     });
     byId("releases").replaceChildren(...releaseCards.map(({card}) => card));
     const firstYear = 2023;
@@ -2363,7 +2404,7 @@ window.genesiPrivacy = (() => {
       const t = catalogue.get(item.id);
       const year = item.year ?? t?.year;
       catalogue.set(item.id,{...t,...item,year,releaseDate:year===t?.year ? t?.releaseDate : undefined,
-        genre:item.genre || t?.genre, cover:item.cover || t?.cover, url:item.url || t?.url});
+        genre:item.genre || t?.genre, label:item.label || t?.label, cover:item.cover || t?.cover, url:item.url || t?.url});
     }
     discography = [...catalogue.values()];
     const newIndex = tracks.findIndex(t=>t.id===selected?.id);
