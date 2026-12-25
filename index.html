@@ -1,7 +1,100 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-87K3KNlcBjBN1ZFXYwwJWgM2+N4wD5phHdPEaoE54JM=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-GrpPMcIkHjfxA13n70t4rd2m80y5Tq/++lK+SOBt1Ho=' 'sha256-DjCwFitiDOupaFKWIGq/3BBA+/Bn4q7EKhTNBj3mPik=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
+// Local diagnostics. Only pass constant descriptions, never exception messages,
+// request bodies, DOM text, URLs, credentials or form values.
+(() => {
+  const entries=[];
+  const files=new Set(["app.js","catalog.js","language.js","privacy.js","music.js","diagnostics.js",
+    "studio.js","genres.js","style.css","studio.css","index.html","home.mp4","hero.mp4","releases.json","shows.json"]);
+  const types=new Set(["TypeError","SyntaxError","ReferenceError","RangeError","URIError","AbortError",
+    "NotAllowedError","NotSupportedError","TimeoutError","NetworkError","SecurityError","QuotaExceededError","Error"]);
+  const stages={
+    configuration:"Configurazione",prepare:"Preparazione",dispatch:"Avvio su GitHub",tracking:"Registrazione esecuzione",
+    status:"Stato su GitHub",workflow:"Esecuzione su GitHub",download:"Lettura file pubblicato",
+    validate:"Verifica dati",save:"Salvataggio",library:"Lettura archivio",request:"Invio richiesta",
+    parse:"Lettura risposta",render:"Visualizzazione",upload:"Caricamento",audience:"Statistiche"
+  };
+  const outcomes=["success","failure","cancelled","skipped","timed_out","action_required","neutral","stale","startup_failure"];
+  function fileName(value) {
+    if (!value) return;
+    try {
+      const url=new URL(value,location.href);
+      if (url.origin!==location.origin) return;
+      const name=url.pathname.split("/").pop() || "index.html";
+      if (files.has(name)) return name;
+    } catch { /* Never fall back to the original URL. */ }
+  }
+  function log(level,area,message,meta={}) {
+    try {
+      const details={};
+      for (const key of ["http","httpGitHub","ms","totale","uscite","show","media","riga","colonna","codiceMedia"]) {
+        if (Number.isSafeInteger(meta[key]) && meta[key]>=0) details[key]=meta[key];
+      }
+      if (files.has(meta.file)) details.file=meta.file;
+      if (typeof meta.stage==="string" && Object.hasOwn(stages,meta.stage)) details.fase=stages[meta.stage];
+      if (types.has(meta.type)) details.tipo=meta.type;
+      if (outcomes.includes(meta.outcome)) details.esito=meta.outcome;
+      if (["home","musica","show","media","contatti"].includes(meta.section)) details.sezione=meta.section;
+      if (["it","en"].includes(meta.lang)) details.lingua=meta.lang;
+      if (["string","number"].includes(typeof meta.run) && /^\d{1,20}$/.test(meta.run)) {
+        details.esecuzione="https://github.com/MMancioM/genesi-preview/actions/runs/"+meta.run;
+      }
+      const time=new Date().toISOString();
+      const entry={ora:time,livello:level,area,messaggio:message,...details};
+      if (entries.length===150) entries.shift();
+      entries.push(entry);
+      const hints=[
+        details.fase,
+        details.http && "HTTP "+details.http,
+        details.httpGitHub && "GitHub HTTP "+details.httpGitHub,
+        details.esito,
+        details.tipo,
+        details.esecuzione
+      ].filter(Boolean);
+      const text=["[GENESI] ["+area+"] "+time.slice(11,23)+" UTC",message,...hints].join(" · ");
+      console[level](text,...(Object.keys(details).length?[details]:[]));
+    } catch { /* Diagnostics must not interrupt playback, uploads or sign-in. */ }
+  }
+  window.genesiLog=log;
+  window.GENESI=Object.freeze({
+    logs:()=>entries.map(entry=>({...entry})),
+    errors:()=>entries.filter(e=>e.livello==="error").map(entry=>({...entry})),
+    clear:()=>{entries.length=0;}
+  });
+  const resources={IMG:"Immagine",SCRIPT:"Script",VIDEO:"Video",AUDIO:"Audio",LINK:"Stile o icona",IFRAME:"Contenuto esterno",SOURCE:"Sorgente multimediale"};
+  window.addEventListener("error",event=>{
+    const target=event.target;
+    if (target && target!==window) {
+      if (!Object.hasOwn(resources,target.tagName)) return;
+      log(target.tagName==="IMG"?"warn":"error","Risorse",resources[target.tagName]+" non disponibile",{
+        file:fileName(target.currentSrc || target.src || target.href),codiceMedia:target.error?.code
+      });
+      return;
+    }
+    let type;
+    try {type=event.error?.name;} catch {}
+    log("error","JavaScript","Errore non gestito",{
+      file:fileName(event.filename),riga:event.lineno,colonna:event.colno,type
+    });
+  },true);
+  window.addEventListener("unhandledrejection",event=>{
+    let type;
+    try {type=event.reason?.name;} catch {}
+    log("error","JavaScript","Operazione asincrona non gestita",{type});
+  });
+  window.addEventListener("securitypolicyviolation",event=>{
+    log("warn","Risorse","Risorsa bloccata dalla politica di sicurezza",{file:fileName(event.sourceFile),riga:event.lineNumber});
+  });
+  window.addEventListener("offline",()=>log("warn","Rete","Connessione assente"));
+  window.addEventListener("online",()=>log("info","Rete","Connessione ripristinata"));
+  window.addEventListener("load",()=>log("info","Pagina","Caricamento terminato",{ms:Math.round(performance.now())}),{once:true});
+  log("info","Pagina","Diagnostica attiva · GENESI.logs() · GENESI.errors()");
+})();
+
+// Only the public GitHub Pages export makes this request.
 (async () => {
   if (location.origin !== "https://mmanciom.github.io") return;
+  const fallback=(http,type)=>window.genesiLog?.("warn","Lingua","GeoJS non disponibile. Uso il fuso orario.",{http,type});
   const controller = new AbortController();
   // Never block the page. Allow a cold connection to complete on mobile.
   const timeout = setTimeout(() => controller.abort(), 8000);
@@ -10,12 +103,13 @@
       credentials: "omit", referrerPolicy: "no-referrer", redirect: "error",
       cache: "no-store", signal: controller.signal
     });
-    if (!response.ok) return;
+    if (!response.ok) return fallback(response.status);
     const country = (await response.text()).trim().toUpperCase();
-    if (!/^[A-Z]{2}$/.test(country) || country === "XX") return;
+    if (!/^[A-Z]{2}$/.test(country) || country === "XX") return fallback(response.status);
     document.documentElement.dataset.defaultLanguage = country === "IT" ? "it" : "en";
     window.dispatchEvent(new Event("genesi-country-ready"));
-  } catch {
+  } catch (error) {
+    fallback(undefined,error?.name);
     // Keep the time-zone fallback when offline, blocked or timed out.
   } finally {
     clearTimeout(timeout);
@@ -1598,12 +1692,17 @@ window.genesiPrivacy = (() => {
   const served = /^https?:$/.test(location.protocol);
   const path = served ? new URL(".", location.href).pathname : "";
   const gpc = () => navigator.globalPrivacyControl === true;
+  let storageWarning=false;
+  function warnOnce() {
+    if (!storageWarning) window.genesiLog?.("warn","Privacy","Preferenze non disponibili nella memoria del browser");
+    storageWarning=true;
+  }
   function stored(name) {
     try {
       if (!served) return localStorage.getItem(name);
       const entry = document.cookie.split(/;\s*/).find(value => value.startsWith(name + "="));
       return entry ? entry.slice(name.length + 1) : null;
-    } catch {return null;}
+    } catch {warnOnce();return null;}
   }
   function write(name, value, days) {
     try {
@@ -1611,7 +1710,7 @@ window.genesiPrivacy = (() => {
         document.cookie = name + "=" + value + "; Max-Age=" + days * 86400 + "; Path=" + path + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
       } else if (days) localStorage.setItem(name, value);
       else localStorage.removeItem(name);
-    } catch {}
+    } catch {warnOnce();}
   }
   function parse(raw) {
     const match = /^(v1|v2)\.(\d+)\.([01]{4})$/.exec(raw || "");
@@ -1647,7 +1746,10 @@ window.genesiPrivacy = (() => {
     }
     renderContext();
     id("accept").disabled = gpc();
-    if (!dialog.open) dialog.showModal();
+    if (!dialog.open) {
+      dialog.showModal();
+      window.genesiLog?.("info","Privacy","Pannello preferenze aperto");
+    }
   }
   function renderContext() {
     const context = gpc() ? t("Global Privacy Control è attivo. Le opzioni facoltative sono disabilitate.", "Global Privacy Control is on. Optional settings are disabled.") :
@@ -1664,6 +1766,8 @@ window.genesiPrivacy = (() => {
     write(preference, raw, 90);
     memory = stored(preference) === raw ? null : raw;
     write(reminder, String(now + 185 * DAY), bits === "1111" ? 0 : 185);
+    if (memory) warnOnce();
+    window.genesiLog?.("info","Privacy","Preferenze applicate");
     record = bits;
     channel?.postMessage("updated");
     const next = activeKey && allowed(activeKey) ? resume : null;
@@ -1711,6 +1815,7 @@ window.genesiPrivacy = (() => {
 
 "use strict";
 (() => {
+  const log = window.genesiLog || (()=>{});
   const byId = id => document.getElementById(id);
   const svgNS = "http://www.w3.org/2000/svg";
   function icon(name) {
@@ -1747,6 +1852,7 @@ window.genesiPrivacy = (() => {
   }
   const isStatic = document.documentElement.hasAttribute("data-static");
   const content = window.GENESI_CONTENT;
+  log("info","Sito",isStatic?"Avvio GitHub Pages":"Avvio sito",{lang:language.current,uscite:content.releases?.length,show:content.shows?.length,media:content.media?.length});
   // Artwork stays local until the listener opts into third-party images.
   function artwork(parent, track, eager = false) {
     parent.replaceChildren();
@@ -1780,7 +1886,7 @@ window.genesiPrivacy = (() => {
   function rememberOpening() {
     if (!openingId) return;
     try { window.history.replaceState({...window.history.state, genesiOpening:openingId}, ""); }
-    catch { /* Sandboxed previews may disallow changes to session history. */ }
+    catch {log("warn","Radio","Storico della scheda non disponibile");}
   }
   function chooseOpening() {
     if (!tracks.length) return;
@@ -1813,10 +1919,13 @@ window.genesiPrivacy = (() => {
   function count(event, item) {
     if (!analyticsReady || !privacy.allowed("stats")) return;
     fetch("./api/count", {method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({event,item}), referrerPolicy:"no-referrer", keepalive:true}).catch(() => {});
+      body:JSON.stringify({event,item}), referrerPolicy:"no-referrer", keepalive:true})
+      .then(r=>{if (!r.ok) log("warn","Statistiche","Conteggio non registrato",{http:r.status});})
+      .catch(()=>log("warn","Statistiche","Invio del conteggio non riuscito"));
   }
   function setState(value) {
     if (value && !playing) count("play", tracks[current].id);
+    if (value!==playing) log("info","Radio",value?"Riproduzione avviata":"Riproduzione interrotta");
     playing = value;
     renderPlayerStatus();
   }
@@ -1868,6 +1977,7 @@ window.genesiPrivacy = (() => {
       const w = widget = window.SC.Widget(frame), events = window.SC.Widget.Events;
       const on = (ev, cb) => w.bind(ev, data => {if (version === epoch) cb(data);});
       on(events.READY,() => {
+        log("info","SoundCloud","Player pronto");
         widgetReady = true; w.setVolume(muted ? 0 : 100);
         w.getDuration(ms => {if(version===epoch){total=ms/1000;progress(0,total);}});
         if (wantsPlay) w.play();
@@ -1876,12 +1986,18 @@ window.genesiPrivacy = (() => {
       on(events.PAUSE,() => {if(playing){wantsPlay=false;setState(false);}});
       on(events.FINISH,() => choose(current+1,true));
       on(events.PLAY_PROGRESS,data => progress(data.currentPosition/1000,total));
-      on(events.ERROR,() => {if(wantsPlay)problem();else {epoch++;widget=null;widgetReady=false;byId("sc-host").replaceChildren();}});
-    } catch {if (version === epoch && wantsPlay) problem();}
+      on(events.ERROR,() => {log("error","SoundCloud","Errore del player");if(wantsPlay)problem();else {epoch++;widget=null;widgetReady=false;byId("sc-host").replaceChildren();}});
+    } catch (error) {
+      if (version === epoch && wantsPlay) {
+        log("error","SoundCloud","Inizializzazione non riuscita",{type:error?.name});
+        problem();
+      }
+    }
   }
   function start(automatic = false) {
     const t = tracks[current];
     if (!t) return;
+    log("info","Radio",automatic?"Tentativo di avvio automatico":"Richiesta di riproduzione");
     wantsPlay = true; message("");
     if (t.audio) {
       retryLocalPlay = false;
@@ -1890,18 +2006,24 @@ window.genesiPrivacy = (() => {
       audio.play().catch(error => {
         if (version !== epoch || !wantsPlay) return;
         retryLocalPlay = automatic && error.name === "NotAllowedError";
+        log(retryLocalPlay?"warn":"error","Radio",retryLocalPlay?"Autoplay bloccato dal browser. Attendo un’interazione.":"Riproduzione audio non riuscita",{type:error?.name});
         problem(!retryLocalPlay);
       });
       return;
     }
-    if (!t.soundcloud) {problem();return;}
+    if (!t.soundcloud) {log("error","Radio","Sorgente audio mancante");problem();return;}
     if (!privacy.allowed("sc")) {
       wantsPlay = false;
       privacy.open("sc", start);
       return;
     }
     byId("playing-note").textContent = translate("Connessione…","Connecting…");
-    stopPending(); timer=setTimeout(() => {if(!playing && wantsPlay) problem(!automatic);},14000);
+    stopPending(); timer=setTimeout(() => {
+      if(!playing && wantsPlay) {
+        log(automatic?"warn":"error","SoundCloud","Riproduzione non iniziata entro 14 secondi");
+        problem(!automatic);
+      }
+    },14000);
     if (widgetReady) {widget.play();return;}
     if (!widget || !byId("sc-host").firstElementChild) {const version=++epoch;prepareSoundCloud(t,version);}
     else if (widget) {widget.play();}
@@ -1934,7 +2056,7 @@ window.genesiPrivacy = (() => {
   function choose(index, startNow) {
     if (!tracks.length) return;
     removeSource(); current = (index+tracks.length)%tracks.length;
-    const t=tracks[current]; total=0; progress(0,0); message("");
+    const t=tracks[current]; log("info","Radio",t.audio?"Anteprima selezionata":"Brano SoundCloud selezionato"); total=0; progress(0,0); message("");
     byId("track-title").textContent=t.title; byId("track-artist").textContent=t.artist;
     byId("track-title").title=t.title; byId("track-artist").title=t.artist;
     byId("listen").href=t.url || t.soundcloud || t.audio;
@@ -1959,7 +2081,7 @@ window.genesiPrivacy = (() => {
     choose(current + (tracks.length>1 ? 1+Math.floor(Math.random()*(tracks.length-1)) : 0),true);
   };
   byId("mute").onclick = () => {
-    muted=!muted; audio.muted=muted; widget?.setVolume(muted ? 0 : 100);
+    muted=!muted; log("info","Radio",muted?"Audio disattivato":"Audio riattivato"); audio.muted=muted; widget?.setVolume(muted ? 0 : 100);
     setButton(byId("mute"),muted ? translate("Attiva audio","Unmute") : translate("Disattiva audio","Mute"),muted ? "mute" : "sound");
     byId("mute").setAttribute("aria-pressed",String(muted));
   };
@@ -1979,6 +2101,7 @@ window.genesiPrivacy = (() => {
       privacy.open("yt", () => showMedia(m));
       return;
     }
+    log("info","Media",m.youtube?"Apertura YouTube":m.kind==="photo"?"Apertura foto":"Apertura video");
     pause(); byId("media-title").textContent=m.title;
     const host=byId("media-content");host.replaceChildren();
     if(m.youtube) {
@@ -1989,7 +2112,7 @@ window.genesiPrivacy = (() => {
     else {const video=element("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.src=m.src;host.append(video);}
     dialog.showModal();
   }
-  byId("close-dialog").onclick=()=>dialog.close();dialog.addEventListener("close",()=>byId("media-content").replaceChildren());
+  byId("close-dialog").onclick=()=>dialog.close();dialog.addEventListener("close",()=>{log("info","Media","Visualizzatore chiuso");byId("media-content").replaceChildren();});
   dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   const releaseSearch = byId("release-search");
   const filterToggle = byId("filter-toggle");
@@ -2038,6 +2161,7 @@ window.genesiPrivacy = (() => {
         if (checkbox.checked) selected.add(value);
         else selected.delete(value);
         applyReleaseFilters();
+        log("info","Musica","Filtri aggiornati");
       });
       label.append(checkbox, element("span", null, value));
       return label;
@@ -2059,6 +2183,7 @@ window.genesiPrivacy = (() => {
   }
   searchToggle.addEventListener("click", () => {
     toggleSearch(byId("search-box").hidden);
+    log("info","Musica",byId("search-box").hidden?"Ricerca chiusa":"Ricerca aperta");
     if (!byId("search-box").hidden) releaseSearch.focus();
   });
   releaseSearch.addEventListener("keydown", event => {
@@ -2066,27 +2191,18 @@ window.genesiPrivacy = (() => {
   });
   toggleReleaseFilters(false);
   releaseSearch.addEventListener("input", applyReleaseFilters);
-  filterToggle.addEventListener("click", () => toggleReleaseFilters(releaseFilters.hidden));
+  filterToggle.addEventListener("click", () => {
+    toggleReleaseFilters(releaseFilters.hidden);
+    log("info","Musica",releaseFilters.hidden?"Filtri chiusi":"Filtri aperti");
+  });
   releaseFilters.addEventListener("keydown", event => {
     if (event.key === "Escape") {
-      const searchToggle = byId("search-toggle");
-  function toggleSearch(open) {
-    byId("search-box").hidden = !open;
-    searchToggle.setAttribute("aria-expanded", String(open));
-    setButton(searchToggle, open ? translate("Chiudi ricerca","Close search") : translate("Cerca","Search"),open ? "close" : "search");
-  }
-  searchToggle.addEventListener("click", () => {
-    toggleSearch(byId("search-box").hidden);
-    if (!byId("search-box").hidden) releaseSearch.focus();
-  });
-  releaseSearch.addEventListener("keydown", event => {
-    if (event.key === "Escape" && !releaseSearch.value) {toggleSearch(false);searchToggle.focus();}
-  });
-  toggleReleaseFilters(false);
+      toggleReleaseFilters(false);
       filterToggle.focus();
     }
   });
   byId("clear-release-filters").addEventListener("click", () => {
+    log("info","Musica","Ricerca e filtri azzerati");
     releaseSearch.value = "";
     selectedYears.clear();
     selectedGenres.clear();
@@ -2236,10 +2352,17 @@ window.genesiPrivacy = (() => {
   function updateVideo() {
     if(!heroVisible || document.hidden || (userPaused ?? (reduced.matches || navigator.connection?.saveData))) {video.pause();videoUI();return;}
     const src=videoSource();if(video.getAttribute("src")!==src){video.classList.remove("ready");video.src=src;}
-    video.muted=true;video.play().catch(videoUI);
+    video.muted=true;video.play().catch(error=>{
+      // Scrolling out of view pauses the hero and can abort a pending play().
+      if (error?.name!=="AbortError") log("warn","Video","Avvio dello sfondo non riuscito",{type:error?.name});
+      videoUI();
+    });
   }
-  video.addEventListener("playing",()=>{video.classList.add("ready");videoUI();});video.addEventListener("pause",videoUI);
-  byId("visual-toggle").onclick=()=>{userPaused=!video.paused;updateVideo();};
+  video.addEventListener("playing",()=>{
+    if (!video.classList.contains("ready")) log("info","Video","Video di sfondo pronto");
+    video.classList.add("ready");videoUI();
+  });video.addEventListener("pause",videoUI);
+  byId("visual-toggle").onclick=()=>{userPaused=!video.paused;log("info","Video",userPaused?"Pausa sfondo":"Ripresa sfondo");updateVideo();};
   document.addEventListener("visibilitychange", () => {
     updateVideo();
     if (!document.hidden) {renderShows();startOnArrival();}
@@ -2253,6 +2376,7 @@ window.genesiPrivacy = (() => {
   }
   const menu=byId("menu-toggle");
   function menuOpen(open,focus=false) {
+    if (open!==document.body.classList.contains("menu-open")) log("info","Navigazione",open?"Menu aperto":"Menu chiuso");
     document.body.classList.toggle("menu-open",open);menu.setAttribute("aria-expanded",String(open));
     renderMenu(open);
     byId("contenuto").inert=open;
@@ -2304,6 +2428,7 @@ window.genesiPrivacy = (() => {
     const currentSection = active?.id || "home";
     if (section === currentSection && header.dataset.section === section) return;
     section = currentSection;
+    log("info","Navigazione","Sezione visibile",{section});
     header.dataset.section = section;
     for (const link of navigation) {
       if (link.hash === "#" + section) link.setAttribute("aria-current","location");
@@ -2319,6 +2444,8 @@ window.genesiPrivacy = (() => {
   for (const link of navigation) link.addEventListener("click", () => menuOpen(false));
   document.addEventListener("click", event => {
     if (document.body.classList.contains("menu-open") && !header.contains(event.target)) menuOpen(false);
+    const link=event.target?.closest?.("a");
+    if (link?.target==="_blank" || link?.protocol==="mailto:") log("info","Navigazione","Apertura collegamento esterno",{section});
   });
   window.addEventListener("hashchange", () => {
     rememberOpening();
@@ -2373,6 +2500,7 @@ window.genesiPrivacy = (() => {
     startOnArrival();
   });
   window.addEventListener("genesi-language-change", () => {
+    log("info","Lingua","Lingua aggiornata",{lang:language.current});
     updateTitle();
     renderMenu(document.body.classList.contains("menu-open"));
     renderPlayerStatus();
@@ -2399,26 +2527,58 @@ window.genesiPrivacy = (() => {
   document.querySelectorAll("[data-carousel]").forEach(connectRail);
   // Read the two saved files once. Visitors never start a provider sync.
   if (pages) {
-    const savedFile=async path=>{
-      const response=await fetch(path,{cache:"no-cache",signal:AbortSignal.timeout(8000)});
-      if (!response.ok) throw Error("Feed unavailable");
-      return response.json();
-    };
-    savedFile("./shows.json").then(data=>useSavedShows(tourFeedRows(data)))
-      .catch(()=>{ /* Keep the calendar included in the page. */ });
-    savedFile("./releases.json").then(data=>{
+    async function readFeed(area,file,validate,apply) {
+      const start=Date.now();
+      let stage="download",http;
+      try {
+        const response=await fetch("./"+file,{cache:"no-cache",signal:AbortSignal.timeout(8000)});
+        http=response.status;
+        if (!response.ok) throw Error();
+        stage="parse";
+        const data=await response.json();
+        stage="validate";
+        const rows=validate(data);
+        stage="render";
+        apply(rows);
+        log("info",area,"File pubblicato caricato",{file,http,totale:rows.length,ms:Date.now()-start});
+      } catch (error) {
+        log("error",area,stage==="render"?"Errore di visualizzazione":"File non disponibile o non valido. Uso la copia inclusa nella pagina.",
+          {file,http,stage,type:error?.name,ms:Date.now()-start});
+      }
+    }
+    readFeed("Bandsintown","shows.json",tourFeedRows,useSavedShows);
+    readFeed("Spotify","releases.json",data=>{
       const rows=spotifyFeedRows(data);
-      if (!discography.every(t=>rows.some(row=>row.id===t.id))) return;
+      if (!discography.every(t=>rows.some(row=>row.id===t.id))) throw Error("Incomplete feed");
+      return rows;
+    },rows=>{
       if (rows.length===discography.length && rows.every((t,i)=>Object.keys(t).every(k=>t[k]===discography[i][k]))) return;
       discography=rows;
       renderReleases();
-    }).catch(()=>{ /* Keep the catalog included in the page. */ });
+    });
   }
-  if(useStudio)fetch("./api/library",{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).then(data=>{
+  async function loadLibrary() {
+    const start=Date.now();
+    let stage="library",http;
+    try {
+      const response=await fetch("./api/library",{signal:AbortSignal.timeout(6000)});
+      http=response.status;
+      if (!response.ok) throw Error();
+      stage="parse";
+      const data=await response.json();
+      if (!Array.isArray(data?.items)) throw Error();
+      stage="render";
+      applyLibrary(data);
+      log("info","Archivio","Contenuti caricati",{http,ms:Date.now()-start,uscite:discography.length,show:tourShows.length,media:media.length});
+    } catch (error) {
+      log("error","Archivio",stage==="render"?"Errore di visualizzazione":"Archivio non disponibile. Uso i contenuti inclusi nella pagina.",
+        {http,ms:Date.now()-start,stage,type:error?.name});
+    } finally {libraryPending=false;startOnArrival();}
+  }
+  function applyLibrary(data) {
     analyticsReady = data?.analytics === true;
     countSection();
     useSavedShows(data?.shows);
-    if(!data?.items) return;
     const selected = tracks[current];
     const hidden = new Set(data.hiddenIds);
     const map = new Map(tracks.filter(track=>!hidden.has(track.id)).map(track=>[track.id,track]));
@@ -2445,6 +2605,7 @@ window.genesiPrivacy = (() => {
     const newIndex = tracks.findIndex(t=>t.id===selected?.id);
     current = Math.max(0, newIndex);
     if (!tracks.length) {
+      log("warn","Radio","Nessun brano disponibile");
       removeSource();
       for (const id of ["play","previous","next","lucky","mute"]) byId(id).disabled = true;
       byId("listen").hidden = true;
@@ -2463,7 +2624,8 @@ window.genesiPrivacy = (() => {
     const hero = data.items.find(x=>x.kind==="hero");
     if (hero) {customHero=hero.src;updateVideo();}
     renderMedia();renderReleases();
-  }).catch(()=>{}).finally(() => {libraryPending = false; startOnArrival();});
+  }
+  if (useStudio) loadLibrary();
   else startOnArrival();
 })();
 </script>
