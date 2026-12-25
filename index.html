@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-lY9Cd6D19pADVe+e3FU9XkRODPE+pzDWoM7gkqAzslQ=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-02rox1gbbIPsHH0KZD55hIA8j/wbgQRYeM0XtiC1x+M=' 'sha256-87K3KNlcBjBN1ZFXYwwJWgM2+N4wD5phHdPEaoE54JM=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>// Only the public GitHub Pages export makes this request.
 (async () => {
   if (location.origin !== "https://mmanciom.github.io") return;
   const controller = new AbortController();
@@ -1571,6 +1571,21 @@ function spotifyFeedRows(data) {
   }).sort((a,b)=>b.releaseDate.localeCompare(a.releaseDate));
 }
 
+// Both the static site and Studio accept only the fields published by tour.yml.
+function tourFeedRows(data) {
+  if (data?.source!=="bandsintown" || !Array.isArray(data.shows) || data.shows.length>3000)
+    throw Error("Invalid tour feed");
+  return data.shows.map(({date,datetime,city,venue,url,action})=>{
+    const link=new URL(url);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(date).toISOString().slice(0,10)!==date ||
+        typeof datetime!=="string" || !datetime.startsWith(date+"T") ||
+        typeof city!=="string" || !city.trim() || typeof venue!=="string" ||
+        !["ticket","event"].includes(action) || link.protocol!=="https:" || link.username ||
+        link.password || link.searchParams.has("app_id")) throw Error("Invalid show");
+    return {date,datetime,city,venue,url:link.href,action};
+  });
+}
+
 "use strict";
 window.genesiPrivacy = (() => {
   const {t} = window.genesiLanguage;
@@ -2126,40 +2141,14 @@ window.genesiPrivacy = (() => {
   const showDateFormat = () => new Intl.DateTimeFormat(language.current === "it" ? "it-IT" : "en-US", {
     day:"2-digit", month:"short", year:"numeric", timeZone:"UTC"
   });
-  const liveTour = document.documentElement.dataset.tourFeed === "live";
-  const pagesTour = isStatic && /^https?:$/.test(location.protocol);
-  const tourEndpoint = liveTour ? "./api/shows" : pagesTour ? "./shows.json" : "";
-  let tourShows = liveTour ? [] : content.shows;
-  let tourState = liveTour ? "loading" : "preview";
-  let tourUpdatedAt = 0;
-  let nextTourRequest = 0;
-  let tourPending = false;
+  const pages = isStatic && /^https?:$/.test(location.protocol);
+  let tourShows = content.shows;
   let lastShowDate = "";
 
-  async function refreshTour() {
-    if (!tourEndpoint || document.hidden || tourPending || Date.now() < nextTourRequest) return;
-    tourPending = true;
-    try {
-      const response = await fetch(tourEndpoint, {cache:"no-cache", signal:AbortSignal.timeout(10000)});
-      if (!response.ok) throw Error("Tour feed unavailable");
-      const data = await response.json();
-      if (data.source !== "bandsintown" || !Array.isArray(data.shows) ||
-          !data.shows.every(show => show && typeof show.date === "string" &&
-            typeof show.city === "string" && /^https:\/\//.test(show.url))) throw Error("Invalid tour feed");
-      tourShows = data.shows;
-      tourUpdatedAt = pagesTour ? Date.now() : data.updatedAt;
-      tourState = "ready";
-      nextTourRequest = Math.max(Date.now() + 60000,tourUpdatedAt + 15 * 60000);
-    } catch {
-      nextTourRequest = Date.now() + 60000;
-      if (liveTour && (!tourUpdatedAt || Date.now() - tourUpdatedAt >= 86400000)) {
-        tourShows = [];
-        tourState = "unavailable";
-      }
-    } finally {
-      tourPending = false;
-      renderShows(true);
-    }
+  function useSavedShows(shows) {
+    if (!Array.isArray(shows) || JSON.stringify(shows)===JSON.stringify(tourShows)) return;
+    tourShows=shows;
+    renderShows(true);
   }
 
   function showDate(date, stacked = false) {
@@ -2213,13 +2202,11 @@ window.genesiPrivacy = (() => {
     renderNextShow(next, byId("home-next-show"), true);
     renderNextShow(next, byId("featured-show"), false);
 
-    byId("tour-provider").hidden = !tourEndpoint && !tourShows.some(show => show.url.includes("bandsintown.com/"));
+    byId("tour-provider").hidden = !pages && !useStudio && !tourShows.some(show => show.url.includes("bandsintown.com/"));
     const list = byId("shows");
     list.replaceChildren();
     if (!next) {
-      let note = translate("Le prossime date saranno annunciate qui.","New tour dates will be announced here.");
-      if (tourState === "loading") note = translate("Caricamento delle date…","Loading tour dates…");
-      if (tourState === "unavailable") note = translate("Calendario temporaneamente indisponibile. Consulta Bandsintown.","Tour dates are temporarily unavailable. Check Bandsintown.");
+      const note = translate("Le prossime date saranno annunciate qui.","New tour dates will be announced here.");
       list.append(element("p", null, note));
       return;
     }
@@ -2255,7 +2242,7 @@ window.genesiPrivacy = (() => {
   byId("visual-toggle").onclick=()=>{userPaused=!video.paused;updateVideo();};
   document.addEventListener("visibilitychange", () => {
     updateVideo();
-    if (!document.hidden) {renderShows();refreshTour();startOnArrival();}
+    if (!document.hidden) {renderShows();startOnArrival();}
   });
   reduced.addEventListener("change",updateVideo);
   if ("IntersectionObserver" in window) {
@@ -2410,29 +2397,27 @@ window.genesiPrivacy = (() => {
   syncNavigation();
   updateVideo();
   document.querySelectorAll("[data-carousel]").forEach(connectRail);
-  if (tourEndpoint) {refreshTour();setInterval(refreshTour,60000);}
-  if (pagesTour) {
-    let refreshing=false;
-    const refreshMusic=async()=>{
-      if (refreshing || document.hidden) return;
-      refreshing=true;
-      try {
-        const response=await fetch("./releases.json",{cache:"no-cache",signal:AbortSignal.timeout(8000)});
-        if (!response.ok) return;
-        const rows=spotifyFeedRows(await response.json());
-        if (!discography.every(t=>rows.some(row=>row.id===t.id))) return;
-        if (rows.length===discography.length && rows.every((t,i)=>Object.keys(t).every(k=>t[k]===discography[i][k]))) return;
-        discography=rows;
-        renderReleases();
-      } catch { /* Keep the last complete catalog when offline. */ }
-      finally {refreshing=false;}
+  // Read the two saved files once. Visitors never start a provider sync.
+  if (pages) {
+    const savedFile=async path=>{
+      const response=await fetch(path,{cache:"no-cache",signal:AbortSignal.timeout(8000)});
+      if (!response.ok) throw Error("Feed unavailable");
+      return response.json();
     };
-    refreshMusic();
-    setInterval(refreshMusic,15*60*1000);
+    savedFile("./shows.json").then(data=>useSavedShows(tourFeedRows(data)))
+      .catch(()=>{ /* Keep the calendar included in the page. */ });
+    savedFile("./releases.json").then(data=>{
+      const rows=spotifyFeedRows(data);
+      if (!discography.every(t=>rows.some(row=>row.id===t.id))) return;
+      if (rows.length===discography.length && rows.every((t,i)=>Object.keys(t).every(k=>t[k]===discography[i][k]))) return;
+      discography=rows;
+      renderReleases();
+    }).catch(()=>{ /* Keep the catalog included in the page. */ });
   }
   if(useStudio)fetch("./api/library",{signal:AbortSignal.timeout(6000)}).then(r=>r.ok?r.json():null).then(data=>{
     analyticsReady = data?.analytics === true;
     countSection();
+    useSavedShows(data?.shows);
     if(!data?.items) return;
     const selected = tracks[current];
     const hidden = new Set(data.hiddenIds);
