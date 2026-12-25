@@ -1,0 +1,83 @@
+name: Publish GENESI pre-saves
+on:
+  workflow_dispatch:
+    inputs:
+      change:
+        description: "One public pre-save or the ID to withdraw"
+        required: true
+        type: string
+permissions:
+  contents: write
+  pages: write
+concurrency: genesi-presaves
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Read current public pre-saves
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api "repos/$GITHUB_REPOSITORY/contents/presaves.json?ref=main" > current.json
+      - name: Validate and prepare one change
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import {readFileSync,writeFileSync} from "node:fs";
+          function preSaveId(value) {
+            return typeof value==="string" && /^presave-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/.test(value);
+          }
+          function preSaveRow(input) {
+            const {id,title,artist,url,releaseDate="",genre="",label="",cover=""}=input;
+            if (!preSaveId(id) || [title,artist,label,genre].some(s=>typeof s!=="string" || s.length>180) ||
+                !title.trim() || !artist.trim() || typeof url!=="string" || url.length>1800 ||
+                !/^https:\/\//i.test(url)) throw Error("Invalid pre-save");
+            const link=new URL(url);
+            if(link.protocol!=="https:" || !link.hostname || link.username || link.password) throw Error("Invalid link");
+            if(typeof releaseDate!=="string" || (releaseDate && (!/^\d{4}-\d{2}-\d{2}$/.test(releaseDate) ||
+                new Date(releaseDate).toISOString().slice(0,10)!==releaseDate))) throw Error("Invalid date");
+            if(typeof cover!=="string" || cover.length>54000 ||
+              (cover && !/^data:image\/jpeg;base64,\/9j\/[a-zA-Z0-9+/]+={0,2}$/.test(cover))) throw Error("Invalid image");
+            return {id,kind:"presave",title:title.trim(),artist:artist.trim(),label:label.trim(),url:link.href,
+              releaseDate,year:releaseDate?Number(releaseDate.slice(0,4)):null,genre,cover};
+          }
+          function preSaveRows(data) {
+            if(data?.source!=="studio" || !Array.isArray(data.presaves)) throw Error("Invalid pre-save list");
+            const rows=data.presaves.map(preSaveRow);
+            if(new Set(rows.map(t=>t.id)).size!==rows.length) throw Error("Duplicate pre-save");
+            return rows;
+          }
+
+          try {
+            const change=JSON.parse(JSON.parse(readFileSync(process.env.GITHUB_EVENT_PATH,"utf8")).inputs.change);
+            if (!preSaveId(change.id)) throw Error();
+            const current=JSON.parse(readFileSync("current.json","utf8"));
+            const previous=Buffer.from(current.content,"base64").toString("utf8");
+            const rows=preSaveRows(JSON.parse(previous)).filter(row=>row.id!==change.id);
+            if (Object.hasOwn(change,"item")) {
+              if (change.item?.id!==change.id) throw Error();
+              rows.unshift(preSaveRow(change.item));
+            }
+            const text=JSON.stringify({source:"studio",presaves:rows},null,2)+"\n";
+            if (Buffer.byteLength(text)>950000) throw Error();
+            if (text!==previous) writeFileSync("update.json",JSON.stringify({
+              branch:"main",sha:current.sha,message:"Update GENESI pre-saves from Studio",
+              content:Buffer.from(text).toString("base64")
+            }));
+          } catch {
+            console.error("Pre-save data invalid. Public file preserved.");
+            process.exitCode=1;
+          }
+          JS
+      - name: Publish pre-saves
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -f update.json ]]; then
+            gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/presaves.json" --input update.json --silent
+            gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+          fi
