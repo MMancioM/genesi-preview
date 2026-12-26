@@ -2,7 +2,7 @@
 from ftplib import FTP_TLS, FTP
 from pathlib import Path
 from io import BytesIO
-import os, re, ssl
+import os, re, ssl, socket
 
 HOST = "ftp.genesimusic.com"
 USER = "deploy-preview@preview.genesimusic.com"
@@ -40,7 +40,12 @@ def deploy():
     names=files(root)
     with SecurePreview(context=ssl.create_default_context(), timeout=30) as ftp:
         ftp.connect(HOST,21)
-        ftp.auth()
+        try:
+            ftp.auth()
+        except ssl.SSLCertVerificationError:
+            print("Serverplan canonical hostname for certificate configuration:",
+                  socket.gethostbyaddr(socket.gethostbyname(HOST))[0],flush=True)
+            raise
         ftp.login(USER,os.environ.pop('DEPLOY_PASSWORD'))
         ftp.prot_p()
         if read(ftp,'preview-target.txt').strip()!=TARGET:
