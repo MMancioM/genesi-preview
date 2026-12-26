@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-liMjQmVHXWoKqmFA458tbUE+uerjgAHP06QNlwLbYOs=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self'; connect-src 'self' https://get.geojs.io/v1/ip/country; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-hxbYCCawUNLAIPhNpzEj0pawwT4B55xmGDlWPIyu9ow=' https://w.soundcloud.com/player/api.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i1.sndcdn.com https://i.ytimg.com; media-src 'self' https://genesi-studio.shinycrust32.chatgpt.site/files/; connect-src 'self' https://get.geojs.io/v1/ip/country https://genesi-studio.shinycrust32.chatgpt.site/api/previews; frame-src https://w.soundcloud.com https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
 // Local diagnostics. Only pass constant descriptions, never exception messages,
 // request bodies, DOM text, URLs, credentials or form values.
 (() => {
@@ -742,6 +742,10 @@ body:has(dialog[open]) {overflow:hidden}
       radial-gradient(ellipse at center,#0708084a,transparent 65%);
   }
 }
+.with-preview {position:relative}
+.release-link {display:flex;flex-direction:column;flex:1}
+.preview-toggle {position:absolute;top:10px;right:10px;width:42px;height:42px;border-radius:50%;border:1px solid #ffffff65;color:#fff;background:#111b;backdrop-filter:blur(12px);display:grid;place-items:center;font-size:16px;cursor:pointer}
+.preview-toggle:hover,.preview-toggle:focus-visible {background:var(--accent);color:var(--ink)}
 </style></head>
 <body>
 <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="m8 4 13 8-13 8z"/></symbol><symbol id="i-pause" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M6 5h4v14H6zM14 5h4v14h-4z"/></symbol><symbol id="i-prev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M5 5h3v14H5zm14 0L8 12l11 7z"/></symbol><symbol id="i-next" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path fill="currentColor" stroke="none" d="M16 5h3v14h-3zM5 5l11 7-11 7z"/></symbol><symbol id="i-sound" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9a5 5 0 0 1 0 6m3-9a9 9 0 0 1 0 12"/></symbol><symbol id="i-mute" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol><symbol id="i-dice" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><path d="M7.5 7.5h.01M12 12h.01M16.5 16.5h.01M7.5 16.5h.01M16.5 7.5h.01" stroke-width="3"/></symbol><symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></symbol><symbol id="i-filter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"><path d="M4 7h7m4 0h5M4 17h3m4 0h9M11 4v6M7 14v6"/></symbol><symbol id="i-save" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 4h12v17l-6-4-6 4z"/></symbol><symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18M3 15h18"/></symbol><symbol id="i-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m5 5 14 14m0-14L5 19"/></symbol><symbol id="i-ig" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".8" fill="currentColor" stroke="none"/></symbol><symbol id="i-yt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 6 3-6 3z" fill="currentColor" stroke="none"/></symbol><symbol id="i-sc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13v2m3-5v7m3-9v9m3-11v11h7a4 4 0 1 0-1.4-7.7A4.8 4.8 0 0 0 11 6z"/></symbol><symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M6 5v14m12-14v14"/></symbol><symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="m10 14 4-4m-7 2-2 2a3.5 3.5 0 0 0 5 5l3-3m-2-8 3-3a3.5 3.5 0 0 1 5 5l-2 2"/></symbol><symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m3 6 9 7 9-7"/></symbol>
@@ -1909,7 +1913,9 @@ window.genesiPrivacy = (() => {
   let startupPending = true;
   let retryLocalPlay = false;
   const useStudio = !isStatic && /^https?:$/.test(location.protocol);
-  let libraryPending = useStudio;
+  const previewHost="https://genesi-studio.shinycrust32.chatgpt.site";
+  const usePreviewFeed=isStatic && location.hostname==="mmanciom.github.io";
+  let libraryPending = useStudio || usePreviewFeed;
   // Keep the opening ID on this tab's navigation entry, never in the URL or
   // an analytics event. Each reload draws from all other eligible tracks.
   const previousOpening = window.history?.state?.genesiOpening;
@@ -1958,6 +1964,7 @@ window.genesiPrivacy = (() => {
     if (value && !playing) count("play", tracks[current].id);
     if (value!==playing) log("info","Radio",value?"Riproduzione avviata":"Riproduzione interrotta");
     playing = value;
+    updatePreviewButtons();
     renderPlayerStatus();
   }
   function renderPlayerStatus() {
@@ -2072,7 +2079,7 @@ window.genesiPrivacy = (() => {
   function retryOnInteraction(event) {
     if (!retryLocalPlay || !event.isTrusted || !tracks[current]?.audio || playing || wantsPlay ||
         document.hidden || dialog.open || byId("privacy-dialog").open) return;
-    if (event.target.closest?.(".radio-shell,.media-card,.legal-strip,dialog,input,select,textarea")) return;
+    if (event.target.closest?.(".radio-shell,.preview-toggle,.media-card,.legal-strip,dialog,input,select,textarea")) return;
     if (event.type === "keydown" && (event.repeat || event.metaKey || event.altKey || event.ctrlKey ||
         !["Enter"," "].includes(event.key))) return;
     start(true);
@@ -2248,6 +2255,14 @@ window.genesiPrivacy = (() => {
       : translate("Ascolta sulle piattaforme","Listen on music platforms");
     return [t.title,t.artist,t.label,t.year,t.genre,action].filter(Boolean).join(" · ");
   }
+  function updatePreviewButtons(){
+    for(const {clip,track} of releaseCards){
+      if(!clip)continue;
+      const active=playing && tracks[current]?.id===track.id;
+      clip.textContent=active?"Ⅱ":"▶";
+      clip.setAttribute("aria-label",(active?translate("Pausa","Pause"):translate("Ascolta anteprima","Play preview"))+" · "+track.title);
+    }
+  }
   function renderReleases() {
     const date = t => t.releaseDate || String(t.year || "");
     const visibleReleases = discography.filter(t=>!/\bextended\b/i.test(t.title));
@@ -2266,8 +2281,25 @@ window.genesiPrivacy = (() => {
       const info=element("div","release-info");info.append(element("strong",null,t.title),element("p",null,t.artist));
       if (t.label) info.append(element("small","release-label",t.label));
       a.append(cover,info);
-      return {card:a, track:t, searchText:normalizeSearch([t.title,t.artist,t.label,t.year,t.genre,t.kind==="presave"?"pre save presave":""].filter(Boolean).join(" "))};
+      let card=a,clip;
+      if(t.kind!=="presave" && tracks.some(row=>row.id===t.id && row.audio)){
+        card=element("div","release-card with-preview");
+        a.className="release-link";
+        clip=element("button","preview-toggle");
+        clip.type="button";
+        clip.onclick=()=>{
+          startupPending=false;
+          const i=tracks.findIndex(row=>row.id===t.id);
+          if(i<0)return;
+          if(i!==current)choose(i,true);
+          else if(playing || wantsPlay)pause();
+          else start();
+        };
+        card.append(a,clip);
+      }
+      return {card,link:a,clip, track:t, searchText:normalizeSearch([t.title,t.artist,t.label,t.year,t.genre,t.kind==="presave"?"pre save presave":""].filter(Boolean).join(" "))};
     });
+    updatePreviewButtons();
     byId("releases").replaceChildren(...releaseCards.map(({card}) => card));
     const firstYear = 2023;
     const lastYear = Math.max(firstYear, new Date().getFullYear(), ...visibleReleases.map(t => t.year || firstYear));
@@ -2547,7 +2579,8 @@ window.genesiPrivacy = (() => {
     toggleReleaseFilters(!releaseFilters.hidden);
     toggleSearch(!byId("search-box").hidden);
     applyReleaseFilters();
-    for (const {card,track} of releaseCards) card.setAttribute("aria-label",releaseLabel(track));
+    updatePreviewButtons();
+    for (const {link,track} of releaseCards) link.setAttribute("aria-label",releaseLabel(track));
     for (const [i,caption] of byId("media-grid").querySelectorAll(".media-card small").entries()) {
       if (media[i]) caption.textContent = mediaCaption(media[i]);
     }
@@ -2564,6 +2597,7 @@ window.genesiPrivacy = (() => {
   updateVideo();
   document.querySelectorAll("[data-carousel]").forEach(connectRail);
   // Read the two saved files once. Visitors never start a provider sync.
+  let releaseFeed;
   if (pages) {
     async function readFeed(area,file,validate,apply) {
       const start=Date.now();
@@ -2589,7 +2623,7 @@ window.genesiPrivacy = (() => {
       presaves=rows;
       if (rows.length) renderReleases();
     });
-    readFeed("Spotify","releases.json",data=>{
+    releaseFeed=readFeed("Spotify","releases.json",data=>{
       const rows=spotifyFeedRows(data);
       if (!discography.every(t=>rows.some(row=>row.id===t.id))) throw Error("Incomplete feed");
       return rows;
@@ -2632,6 +2666,7 @@ window.genesiPrivacy = (() => {
         audio:item.src || original?.audio});
     }
     tracks = [...map.values()];
+    if(startupPending && tracks.some(t=>t.audio))tracks=tracks.filter(t=>t.audio);
     if (data.releases?.length) {
       const published=new Map(discography.map(t=>[t.id,t]));
       for (const t of data.releases) published.set(t.id,t);
@@ -2668,7 +2703,24 @@ window.genesiPrivacy = (() => {
     if (hero) {customHero=hero.src;updateVideo();}
     renderMedia();renderReleases();
   }
-  if (useStudio) loadLibrary();
+  if(usePreviewFeed){
+    // Wait for the saved release list too, so newly imported tracks match by ID.
+    (async()=>{
+      try{
+        const res=await fetch(previewHost+"/api/previews",{credentials:"omit",signal:AbortSignal.timeout(6000)});
+        if(!res.ok)throw Error();
+        const clips=await res.json();
+        await releaseFeed;
+        const items=[];
+        for(const {id,key} of clips){
+          const t=discography.find(t=>t.id===id);
+          if(t && /^[a-f0-9-]{36}$/.test(key))items.push({...t,kind:"track",src:previewHost+"/files/"+key});
+        }
+        if(items.length)applyLibrary({items});
+      }catch{log("warn","Radio","Anteprime Studio non disponibili");}
+      finally{libraryPending=false;startOnArrival();}
+    })();
+  } else if (useStudio) loadLibrary();
   else startOnArrival();
 })();
 </script>
