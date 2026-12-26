@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-vv+HVqpaY1ggnmfLMYMu/JrLG7Px4vSnL/GUog0F+OI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i.ytimg.com; media-src 'self' https://genesi-studio.shinycrust32.chatgpt.site/files/; connect-src 'self' https://get.geojs.io/v1/ip/country https://genesi-studio.shinycrust32.chatgpt.site/api/previews; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-w09O8tqtODp4RtTjLIj5xJYwQw3PK5GxcDGVXpGfFsY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i.ytimg.com; media-src 'self' https://genesi-studio.shinycrust32.chatgpt.site/files/; connect-src 'self' https://get.geojs.io/v1/ip/country https://genesi-studio.shinycrust32.chatgpt.site/api/previews; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
 // Local diagnostics. Only pass constant descriptions, never exception messages,
 // request bodies, DOM text, URLs, credentials or form values.
 (() => {
@@ -715,7 +715,6 @@ body:has(dialog[open]) {overflow:hidden}
 <section class="inner" id="show" tabindex="-1" aria-labelledby="tour-heading">
   <div class="section-top">
     <h2 id="tour-heading" data-en="Shows">Show</h2>
-    <a id="tour-provider" class="meta" hidden href="https://www.bandsintown.com/a/15575465-genesi" target="_blank" rel="noopener noreferrer">Bandsintown</a>
     <div class="rail-controls" data-carousel="tour-rail" hidden>
         <button type="button" aria-controls="tour-rail" aria-label="Scorri indietro" data-en-aria-label="Scroll back"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
         <button type="button" aria-controls="tour-rail" aria-label="Scorri avanti" data-en-aria-label="Scroll forward"><svg class="icon" aria-hidden="true"><use href="#i-chevron"/></svg></button>
@@ -2099,7 +2098,6 @@ window.genesiPrivacy = (() => {
     renderNextShow(next, byId("home-next-show"), true);
     renderNextShow(next, byId("featured-show"), false);
 
-    byId("tour-provider").hidden = !pages && !useStudio && !tourShows.some(show => show.url.includes("bandsintown.com/"));
     const list = byId("shows");
     list.replaceChildren();
     if (!next) {
