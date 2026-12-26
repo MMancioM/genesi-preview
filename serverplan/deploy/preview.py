@@ -4,7 +4,7 @@ from pathlib import Path
 from io import BytesIO
 import os, re, ssl, socket
 
-HOST = "ftp.genesimusic.com"
+HOST = "cms017.cmshigh.com"
 USER = "deploy-preview@preview.genesimusic.com"
 TARGET = b"preview.genesimusic.com"
 
@@ -40,12 +40,10 @@ def deploy():
     names=files(root)
     with SecurePreview(context=ssl.create_default_context(), timeout=30) as ftp:
         ftp.connect(HOST,21)
-        try:
-            ftp.auth()
-        except ssl.SSLCertVerificationError:
-            print("Serverplan canonical hostname for certificate configuration:",
-                  socket.gethostbyaddr(socket.gethostbyname(HOST))[0],flush=True)
-            raise
+        # Verify that the certified Serverplan host corresponds to our FTP endpoint.
+        if ftp.sock.getpeername()[0] not in socket.gethostbyname_ex("ftp.genesimusic.com")[2]:
+            raise RuntimeError("Serverplan endpoint changed")
+        ftp.auth()
         ftp.login(USER,os.environ.pop('DEPLOY_PASSWORD'))
         ftp.prot_p()
         if read(ftp,'preview-target.txt').strip()!=TARGET:
