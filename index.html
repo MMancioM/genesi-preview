@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-w09O8tqtODp4RtTjLIj5xJYwQw3PK5GxcDGVXpGfFsY='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i.ytimg.com; media-src 'self' https://genesi-studio.shinycrust32.chatgpt.site/files/; connect-src 'self' https://get.geojs.io/v1/ip/country https://genesi-studio.shinycrust32.chatgpt.site/api/previews; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-FJLQkEuCAYCIVLBWnzlcEeh5INLD526V/CjwUtg3ZjQ='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i.ytimg.com; media-src 'self' https://genesi-studio.shinycrust32.chatgpt.site/files/; connect-src 'self' https://get.geojs.io/v1/ip/country https://genesi-studio.shinycrust32.chatgpt.site/api/previews; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
 // Local diagnostics. Only pass constant descriptions, never exception messages,
 // request bodies, DOM text, URLs, credentials or form values.
 (() => {
@@ -638,7 +638,7 @@ body:has(dialog[open]) {overflow:hidden}
 </svg>
 <a class="skip" href="#contenuto"><span data-en="Skip to content">Vai al contenuto</span></a>
 <header class="topbar">
-  <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="navigation">Menù <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
+  <button class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="navigation">MENU <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg></button>
   <nav class="main-nav" id="navigation" aria-label="Navigazione principale" data-en-aria-label="Main navigation">
     <a href="#home" aria-current="page">Home</a>
     <a href="#musica"><span data-en="Music">Musica</span></a>
@@ -2165,7 +2165,7 @@ window.genesiPrivacy = (() => {
   function renderMenu(open) {
     if (open) setButton(menu, translate("Chiudi menù","Close menu"), "close");
     else {
-      menu.replaceChildren(document.createTextNode(translate("Menù","Menu")),icon("menu"));
+      menu.replaceChildren(document.createTextNode("MENU"),icon("menu"));
       menu.setAttribute("aria-label", translate("Apri menù","Open menu"));
       menu.title = translate("Apri menù","Open menu");
     }
