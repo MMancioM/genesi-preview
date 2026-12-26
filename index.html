@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-d7tdr9aVTAgiChBRoV5mKFQ5tpBhaZnMkQuQrdLv0VM='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i.ytimg.com; media-src 'self' https://genesi-studio.shinycrust32.chatgpt.site/files/; connect-src 'self' https://get.geojs.io/v1/ip/country https://genesi-studio.shinycrust32.chatgpt.site/api/previews; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
+<html lang="it" data-static><head><meta name="robots" content="noindex"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OhsVpZf+8hc9uCy7Qam7V+uxbAbW2XLmXYe3fdSVKSQ=' 'sha256-vv+HVqpaY1ggnmfLMYMu/JrLG7Px4vSnL/GUog0F+OI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://www.beatstats.com https://linkstorage.linkfire.com https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i.ytimg.com; media-src 'self' https://genesi-studio.shinycrust32.chatgpt.site/files/; connect-src 'self' https://get.geojs.io/v1/ip/country https://genesi-studio.shinycrust32.chatgpt.site/api/previews; frame-src https://www.youtube-nocookie.com; object-src 'none'; base-uri 'none'; form-action 'none'"><script>"use strict";
 // Local diagnostics. Only pass constant descriptions, never exception messages,
 // request bodies, DOM text, URLs, credentials or form values.
 (() => {
@@ -348,7 +348,13 @@ h1 {width:min(43vw,48svh,540px)}
   padding:0;
   border-radius:50%;
 }
-dialog{background:#161819;color:var(--white);border:1px solid #ffffff45;padding:16px;border-radius:12px;width:min(900px,calc(100% - 26px));max-height:90svh}dialog::backdrop{background:#000c}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.dialog-head button{background:#ffffff14}.dialog-head button .icon{width:16px}#media-content iframe,#media-content video,#media-content img{width:100%;max-height:68svh;aspect-ratio:16/9;border:0;object-fit:contain}#media-content a{display:inline-block;margin-top:12px;text-decoration:underline;font-size:.84rem}
+dialog{background:#161819;color:var(--white);border:1px solid #ffffff45;padding:16px;border-radius:12px;width:min(900px,calc(100% - 26px));max-height:90svh}dialog::backdrop{background:#000c}.dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 10px}.dialog-head button{background:#ffffff14}.dialog-head button .icon{width:16px}#media-content iframe,#media-content video,#media-content img{width:100%;max-height:68svh;aspect-ratio:16/9;border:0;object-fit:contain}#media-content .tracklist-link {
+  display:inline-flex;align-items:center;gap:.55rem;min-height:44px;margin-top:12px;
+  padding:.55rem 1.15rem;border-radius:999px;border:1px solid #ffffff40;
+  background:#ffffff0d;font-size:.95rem;font-weight:600;transition:background .18s,color .18s;
+}
+.tracklist-link .icon {width:17px;height:17px}
+#media-content .tracklist-link:is(:hover,:focus-visible) {background:var(--accent);color:var(--ink)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
 .music-search {
   display:flex;
@@ -1801,6 +1807,16 @@ window.genesiPrivacy = (() => {
   for(const name of ["timeupdate","durationchange"])audio.addEventListener(name,updateProgress);
 
   const dialog=byId("media-dialog");
+  function tracklistButton(set){
+    if(!set?.tracklist)return;
+    try{
+      const url=new URL(set.tracklist);
+      if(url.protocol!=="https:" || url.username || url.password)return;
+      const link=external(url.href,"Tracklist","tracklist-link");
+      link.append(icon("link"));
+      byId("media-content").append(link);
+    }catch{log("warn","Live Sets","Link tracklist non valido");}
+  }
   function showMedia(m) {
     if (m.youtube && !privacy.allowed("yt")) {
       privacy.open("yt", () => showMedia(m));
@@ -1812,9 +1828,11 @@ window.genesiPrivacy = (() => {
     if(m.youtube) {
       const frame=element("iframe");frame.title=m.title;frame.allow="autoplay; encrypted-media; picture-in-picture; fullscreen";frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
       frame.src="https://www.youtube-nocookie.com/embed/"+m.youtube+"?autoplay=1";
-      host.append(frame,external("https://www.youtube.com/watch?v="+m.youtube,translate("Apri su YouTube","Open on YouTube"),"media-provider"));
+      host.append(frame);
     }
     else {const video=element("video");video.controls=true;video.autoplay=true;video.playsInline=true;video.src=m.src;host.append(video);}
+    dialog.dataset.setId=m.id;
+    tracklistButton(m);
     dialog.showModal();
   }
   byId("close-dialog").onclick=()=>dialog.close();dialog.addEventListener("close",()=>{log("info","Live Sets","Visualizzatore chiuso");byId("media-content").replaceChildren();});
@@ -2004,6 +2022,10 @@ window.genesiPrivacy = (() => {
     ? translate(item.caption, item.captionEn || item.caption)
     : "Live Set";
   function renderMedia() {
+    if(dialog.open){
+      byId("media-content").querySelector(".tracklist-link")?.remove();
+      tracklistButton(media.find(set=>set.id===dialog.dataset.setId));
+    }
     byId("sets-empty").hidden=media.length>0;
     byId("media-grid").replaceChildren(...media.map(m=>{
       const button=element("button","media-card");button.onclick=()=>showMedia(m);
@@ -2260,8 +2282,6 @@ window.genesiPrivacy = (() => {
     for (const [i,caption] of byId("media-grid").querySelectorAll(".media-card small").entries()) {
       if (media[i]) caption.textContent = mediaCaption(media[i]);
     }
-    const mediaProvider = document.querySelector(".media-provider");
-    if (dialog.open && mediaProvider) mediaProvider.textContent = translate("Apri su YouTube","Open on YouTube");
     renderShows(true);
     renderContacts();
     videoUI();
