@@ -25,9 +25,11 @@ foreach(['studio','../','music/fake'] as $path){
 }
 verifySearch(GSC_SCOPE==='https://www.googleapis.com/auth/webmasters.readonly');
 echo "Search filters, periods and inspection targets OK\n";
-$pair=gscPair();
-verifySearch(!str_contains($pair['public'],'PRIVATE'));
-$jwt=gscAssertion($pair['private'],time());
-[$h,$p,$sig]=explode('.',$jwt);
-verifySearch(openssl_verify($h.'.'.$p,base64_decode(strtr($sig,'-_','+/')),$pair['public'],OPENSSL_ALGO_SHA256)===1);
-echo "Temporary certificate and assertion OK\n";
+$key=bin2hex(random_bytes(32));
+$sample=['refresh_token'=>bin2hex(random_bytes(32))];
+$blob=googleSeal($sample,$key);
+verifySearch(googleOpen($blob,$key)===$sample);
+verifySearch(!str_contains($blob,$sample['refresh_token']));
+try{googleOpen($blob,bin2hex(random_bytes(32)));throw new Exception('Unexpected key');}catch(Problem $e){}
+verifySearch(GOOGLE_RETURN==='https://preview.genesimusic.com/studio/google.php');
+echo "OAuth storage and callback OK\n";

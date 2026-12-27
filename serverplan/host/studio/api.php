@@ -19,10 +19,12 @@ if($action==='logout'){
     reply(['signedIn'=>false]);
 }
 check(signedIn($db),'Sessione scaduta. Accedi di nuovo.',401);
-if(in_array($action,['gsc-report','gsc-inspect','gsc-certificate'],true)){
+if(in_array($action,['gsc-report','gsc-inspect','gsc-start','gsc-finish','gsc-status'],true)){
     require $private.'/search-console.php';
     require $private.'/seo.php';
-    if($action==='gsc-certificate')reply(gscCertificate());
+    if($action==='gsc-status')reply(['configured'=>is_file(GOOGLE_STORE),'connected'=>is_file(GOOGLE_STORE)&&isset(googleClient()['refresh_token'])]);
+    if($action==='gsc-start')reply(googleStart(input(1024)));
+    if($action==='gsc-finish')reply(googleFinish(input(4096)));
     $payload=input(1024);
     if($action==='gsc-report')reply(gscReport((int)($payload['days']??0)));
     reply(gscInspect($payload,state($db,'catalog')));

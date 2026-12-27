@@ -57,10 +57,23 @@ function initSearch({byId,node,request,tile}){
   }
   const home=byId("google-home");
   home.onclick=()=>inspect(home,byId("google-home-result"),"","");
-  const cert=byId("google-certificate");
-  byId("google-setup").onclick=async()=>{
-    try{cert.textContent=(await call("certificate")).certificate}
-    catch(error){cert.textContent=error.message}
+  const connect=byId("gsc-connect"),note=byId("gsc-note"),config=byId("gsc-config");
+  async function checkConnection(){
+    try{
+      const data=await call("status");
+      config.hidden=data.configured;
+      connect.disabled=false;
+      connect.textContent=data.connected?"Ricollega Google":"Collega Google";
+      note.textContent=data.connected?"Google collegato · Sola lettura":"Collega un account con accesso a genesimusic.com.";
+    }catch(error){note.textContent=error.message}
+  }
+  connect.onclick=async()=>{
+    connect.disabled=true;
+    try{
+      const result=await call("start",{client_id:byId("gsc-id").value.trim(),client_secret:byId("gsc-secret").value.trim()});
+      byId("gsc-secret").value="";
+      location.assign(result.url);
+    }catch(error){note.textContent=error.message;connect.disabled=false}
   };
-  return {inspect};
+  return {inspect,checkConnection};
 }

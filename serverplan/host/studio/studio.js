@@ -255,8 +255,8 @@ function enterStudio(data) {
   byId("access").hidden=true;
   byId("logout").hidden=false;
   byId("dashboard").hidden=false;
-  showView("content");
-  byId("new-presave").focus({preventScroll:true});
+  if(location.hash==="#search")showView("search");
+  else {showView("content");byId("new-presave").focus({preventScroll:true});}
   showSyncControls(data);
   displayBackup(data.backup);
 }
@@ -278,6 +278,7 @@ function showView(active) {
     if (view === active) tab.setAttribute("aria-current","page");
     else tab.removeAttribute("aria-current");
   }
+  if(active==="search")googleReport.checkConnection();
   if (active === "audience" && !report) loadReport();
 }
 const googleReport=initSearch({byId,node,request,tile});
