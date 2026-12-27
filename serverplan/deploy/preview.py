@@ -27,7 +27,7 @@ def files(root):
         if path.is_symlink(): raise ValueError('Symlink rejected')
         if path.is_dir(): continue
         name = path.relative_to(root).as_posix()
-        if not re.fullmatch(r'index\.html|build/[\w-]+\.(?:css|js)|assets/[\w-]+\.(?:mp4|svg|webp|jpg)',name):
+        if not re.fullmatch(r'(?:index|studio-privacy)\.html|build/[\w-]+\.(?:css|js)|assets/[\w-]+\.(?:mp4|svg|webp|jpg)',name):
             raise ValueError('Unexpected build file: '+name)
         paths.append(name)
     if 'index.html' not in paths or not any(p.endswith('.js') for p in paths):
