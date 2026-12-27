@@ -1,5 +1,6 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/routes.php';
 
 function field(array $data,string $key,int $max=180,bool $required=false): string {
     $s=$data[$key]??'';
@@ -132,6 +133,8 @@ function saveItem(array &$c,array $data,string $action,?array $upload): array {
             $row['caption']=field($data,'caption');
             if(($old['caption']??'')!==$row['caption'])unset($row['captionEn']);
             $row['youtube']=field($data,'youtube',11);
+            foreach($c['records'] as $other)if($row['youtube'] && $other['id']!==$id && ($other['youtube']??'')===$row['youtube'])
+                throw new Problem('Live Set già presente in archivio.',409);
             check(!$row['youtube'] || preg_match('/^[a-zA-Z0-9_-]{11}$/D',$row['youtube'])===1);
         }
     }
@@ -153,7 +156,12 @@ function saveItem(array &$c,array $data,string $action,?array $upload): array {
 function changeCatalog(PDO $db,string $action,array $data,?array $upload=null): array {
     return transaction($db,function() use($db,$action,$data,$upload) {
         $c=state($db,'catalog');
-        $result=$action==='live-sets'?reorder($c,$data):saveItem($c,$data,$action,$upload);
+        seoInit($c);
+        if($action==='delete-presave')seoRemember($c,field($data,'id',100,true));
+        if($action==='slug')$result=seoChange($c,$data);
+        else $result=$action==='live-sets'?reorder($c,$data):saveItem($c,$data,$action,$upload);
+        seoInit($c);
+        if($action!=='slug')++$c['seo']['version'];
         saveState($db,'catalog',$c);
         return $result;
     });

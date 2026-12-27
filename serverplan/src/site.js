@@ -1,3 +1,4 @@
+import {createRoutes} from './routes.js';
 import content from './catalog.json';
 import {preSaveRow, spotifyFeedRows, tourFeedRows} from './music.js';
 import {fetchLibrary} from './library.ts';
@@ -292,6 +293,7 @@ export function startSite(){
     }
     updateProgress();
   }
+  const routes=createRoutes({openSet:id=>{const set=media.find(m=>m.id===id);if(set)showMedia(set)},count,translate});
   function renderReleases() {
     const date = t => t.releaseDate || String(t.year || "");
     const visibleReleases = discography.filter(t=>!/\bextended\b/i.test(t.title));
@@ -300,7 +302,7 @@ export function startSite(){
     releaseCards = visibleReleases.map(t=>{
       const a=external(t.url||t.audio,null,"release-card");
       a.setAttribute("aria-label",releaseLabel(t));
-      a.addEventListener("click", () => count(t.kind==="presave"?"presave":"listen", t.id));
+      if(!routes.bind(a,t.id))a.addEventListener("click", () => count(t.kind==="presave"?"presave":"listen", t.id));
       const cover=element("div","release-img"); artwork(cover,t);
       if (t.kind==="presave") {
         const tag=element("span","presave-tag","Pre Save");
@@ -350,7 +352,7 @@ export function startSite(){
     }
     byId("sets-empty").hidden=media.length>0;
     byId("media-grid").replaceChildren(...media.map(m=>{
-      const button=element("button","media-card");button.onclick=()=>showMedia(m);
+      const button=element(routes.ready()?"a":"button","media-card");if(!routes.bind(button,m.id))button.onclick=()=>showMedia(m);
       const imageBox=element("div","media-photo");photo(imageBox,m.cover);
       if(!imageBox.firstChild) imageBox.style.aspectRatio="16/9";
       const circle=element("span","clip-play");circle.append(icon("play"));imageBox.append(circle);
@@ -399,7 +401,8 @@ export function startSite(){
     }
     const details = element("div", "next-show-details");
     const city = element(compact ? "a" : "h3", "next-show-city", show.city);
-    if (compact) city.href = "#show";
+    if (compact) {if(!routes.bind(city,"page-shows"))city.href = "#show";}
+    else bindCity(city,show);
     details.append(
       element("span", "next-show-label", "Next show"),
       city,
@@ -408,6 +411,10 @@ export function startSite(){
     container.replaceChildren(showDate(show.date, true), details, showTickets(show, "next-show-tickets"));
   }
 
+  function bindCity(city,show){
+    const link=element("a",null,show.city);
+    if(routes.bind(link,show._key))city.replaceChildren(link);
+  }
   function renderShows(force = false) {
     // The live feed determines upcoming events in venue-local time. When its cached
     // dates have no time zone, keep a date until it has ended everywhere.
@@ -432,6 +439,7 @@ export function startSite(){
       const row = element("div", "show-row");
       const details = element("div", "next-show-details");
       details.append(element("h3", "next-show-city", show.city), element("span", "next-show-venue", show.venue));
+      bindCity(details.firstChild,show);
       row.append(showDate(show.date, true), details, showTickets(show, "next-show-tickets"));
       list.append(row);
     }
@@ -480,6 +488,7 @@ export function startSite(){
     if (privacy.allowed("stats") && analyticsReady && countedSection !== section) {count("section", section); countedSection=section;}
   }
   function updateTitle() {
+    if(routes.ready() || document.querySelector("link[rel=canonical]"))return;
     const titles = {musica:translate("Musica","Music"),show:translate("Show","Shows"),media:"Live Sets",contatti:translate("Contatti","Contact")};
     document.title = section === "home" ? "GENESI — DJ & Producer" : titles[section] + " — GENESI";
   }
@@ -498,7 +507,7 @@ export function startSite(){
     log("info","Navigazione","Sezione visibile",{section});
     header.dataset.section = section;
     for (const link of navigation) {
-      if (link.hash === "#" + section) link.setAttribute("aria-current","location");
+      if (link.dataset.section===section || link.hash === "#" + section) link.setAttribute("aria-current","location");
       else link.removeAttribute("aria-current");
     }
     countSection();
@@ -578,13 +587,14 @@ export function startSite(){
   document.querySelectorAll("[data-carousel]").forEach(connectRail);
   fetchLibrary().then(applyLibrary).catch(error=>log("warn","Archivio","Uso la copia locale",{type:error?.name}));
   function applyLibrary(data) {
+    routes.start(data.routes);
     analyticsReady = data?.analytics === true;
     countSection();
     if(data.shows) useSavedShows(tourFeedRows({source:"bandsintown",shows:data.shows}));
-    if (data.presaves?.length) presaves=data.presaves.map(preSaveRow);
+    if (Array.isArray(data.presaves)) presaves=data.presaves.map(preSaveRow);
     const hidden = new Set(data.hiddenIds);
     if (data.releases?.length) {
-      const published=new Map(discography.map(t=>[t.id,t]));
+      const published=new Map();
       for (const t of spotifyFeedRows({source:"spotify",releases:data.releases})) published.set(t.id,t);
       discography=[...published.values()];
     }
@@ -600,6 +610,6 @@ export function startSite(){
     if(Array.isArray(data.liveSets))media=data.liveSets;
     const hero = data.items.find(x=>x.kind==="hero");
     if (hero) {window.dispatchEvent(new CustomEvent("genesi-video",{detail:hero.src}));}
-    renderMedia();renderReleases();
+    renderMedia();renderReleases();renderShows(true);routes.initial();
   }
 }

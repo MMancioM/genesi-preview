@@ -129,7 +129,10 @@ function syncNow(PDO $db,string $kind,string $run): array {
         if($s[$kind]['id']!==$run||$s[$kind]['status']!=='queued')return;
         if($ok){
             $c=state($db,'catalog');
+            seoInit($c);
+            $previous=$c;
             applyFeed($c,$kind,$data);
+            seoSync($c,$previous,$kind);
             saveState($db,'catalog',$c);
         }
         $s[$kind]['status']=$ok?'success':'failed';

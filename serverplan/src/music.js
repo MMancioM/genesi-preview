@@ -25,14 +25,14 @@ function spotifyFeedRows(data) {
 function tourFeedRows(data) {
   if (data?.source!=="bandsintown" || !Array.isArray(data.shows) || data.shows.length>3000)
     throw Error("Invalid tour feed");
-  return data.shows.map(({date,datetime,city,venue,url,action})=>{
+  return data.shows.map(({date,datetime,city,venue,url,action,_key})=>{
     const link=new URL(url);
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || new Date(date).toISOString().slice(0,10)!==date ||
         typeof datetime!=="string" || !datetime.startsWith(date+"T") ||
         typeof city!=="string" || !city.trim() || typeof venue!=="string" ||
         !["ticket","event"].includes(action) || link.protocol!=="https:" || link.username ||
         link.password || link.searchParams.has("app_id")) throw Error("Invalid show");
-    return {date,datetime,city,venue,url:link.href,action};
+    return {date,datetime,city,venue,url:link.href,action,_key};
   });
 }
 

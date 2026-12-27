@@ -16,9 +16,59 @@ if ($page === false) {
     header('Retry-After: 60');
     exit('GENESI');
 }
-$country = $_SERVER['GEOIP_COUNTRY_CODE'] ?? $_SERVER['GEOIP2_COUNTRY_CODE'] ?? '';
-if (preg_match('/^[A-Z]{2}$/D', $country) && $country !== 'XX') {
-    $language = $country === 'IT' ? 'it' : 'en';
-    $page = str_replace('<html lang="it">', '<html lang="it" data-default-language="'.$language.'">', $page);
+$private=dirname(__DIR__).'/genesi-control';
+require $private.'/core.php';
+require $private.'/catalog.php';
+require $private.'/seo.php';
+$uri=explode('?',$_SERVER['REQUEST_URI'])[0];
+if($uri==='/robots.txt'){
+    header('Content-Type: text/plain; charset=utf-8');
+    echo "User-agent: *\nDisallow: /studio/\nDisallow: /api/\nDisallow: /site/\n";
+    exit;
 }
-echo $page;
+try{
+    $catalog=state(connectDb(config()),'catalog');
+    $pages=seoPages($catalog);
+}catch(Throwable $e){
+    http_response_code(503);
+    header('Retry-After: 60');
+    exit($page);
+}
+if($uri==='/sitemap.xml'){
+    header('Content-Type: application/xml; charset=utf-8');
+    exit(seoMap($pages));
+}
+if(preg_match('~^/artwork/([a-z0-9-]+)\.jpg$~D',$uri,$matches)){
+    foreach($pages as $row)if($row['id']===$matches[1] && str_starts_with($row['cover']??'','data:image/jpeg;base64,')){
+        header('Content-Type: image/jpeg');
+        exit(base64_decode(substr($row['cover'],23),true));
+    }
+    http_response_code(404);exit;
+}
+$path=trim($uri,'/');
+$prefix='';
+if(preg_match('~^(it|en)(?:/|$)~',$path,$matches)){
+    $prefix=$matches[1];
+    $path=substr($path,3);
+}
+$country=$_SERVER['GEOIP_COUNTRY_CODE']??$_SERVER['GEOIP2_COUNTRY_CODE']??'';
+$lang=$prefix?:($country==='IT'?'it':'en');
+if(!isset($pages[$path])){
+    $owner=$catalog['seo']['aliases'][$path]??'';
+    $next=$catalog['seo']['paths'][$owner]??null;
+    if($next && isset($pages[$next])){
+        header('Location: '.seoUrl($next,$prefix),true,302);
+        exit;
+    }
+    http_response_code(404);
+    exit('<title>404 | GENESI</title><a href="/">GENESI · Home</a>');
+}
+if($uri!=='/' && !str_ends_with($uri,'/')){
+    header('Location: '.seoUrl($path,$prefix),true,302);exit;
+}
+$meta=seoMeta($pages[$path],$path,$lang);
+$page=preg_replace('~<meta name="description"[^>]*>|<title>.*?</title>~s','',$page);
+$forced=$prefix || ($country && $country!=='XX');
+$page=str_replace('<html lang="it">','<html lang="'.$lang.'"'.($forced?' data-default-language="'.$lang.'"':'').'>',$page);
+$page=str_replace('</head>',seoHead($meta,$path,$lang).'<style>#server-page{background:#101010;color:white;padding:2rem}#server-page a{color:inherit}</style></head>',$page);
+echo str_replace('<body>','<body>'.seoBody($pages,$path,$lang,$meta),$page);

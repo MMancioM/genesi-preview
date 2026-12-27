@@ -36,7 +36,7 @@ function guard(bool $api=false): void {
     header('X-Robots-Tag: noindex, nofollow');
     header('Cache-Control: private, no-store');
     header('X-Frame-Options: DENY');
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob: https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i.ytimg.com https://www.beatstats.com https://linkstorage.linkfire.com; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
     set_exception_handler(function(Throwable $e){
         if($e instanceof Problem) reply(['error'=>$e->getMessage()],$e->getCode());
         error_log('[GENESI] '.get_class($e).' '.basename($e->getFile()).':'.$e->getLine());

@@ -96,6 +96,12 @@ function renderArchive() {
     const info = node("div");
     const meta = [kinds[item.kind][0],item.artist,item.year,item.kind==="track" && !item.genre ? "Genere da verificare" : ""].filter(Boolean).join(" · ");
     info.append(node("p",item.title,"item-title"),node("p",meta,"item-meta"));
+    if(item.kind!=="hero"){
+      const seo=node("button","SEO & URL","seo-jump");
+      seo.type="button";
+      seo.onclick=()=>{showView("seo");seoPanel.focus(item.id)};
+      info.append(seo);
+    }
     const ps=item.kind==="presave";
     const waiting=ps && ["queued","sending"].includes(item.status) && Date.now()-item.updated_at<600000;
     const label=waiting ? (item.removing?"In eliminazione…":"In pubblicazione…")
@@ -186,6 +192,7 @@ byId("save-order").onclick=async()=>{
 
 function setLibrary(data) {
   items = data.items;
+  seoPanel.load(data.seo);
   loadSetOrder(data);
   preSaveEditor.refresh(data);
   statisticsEnabled = data.analytics;
@@ -265,7 +272,7 @@ byId("archive-filter").onchange = renderArchive;
 
 function showView(active) {
   log("info","Studio",active==="safety"?"Apertura sicurezza":active==="audience"?"Apertura statistiche":"Apertura contenuti");
-  for (const view of ["content","audience","safety"]) {
+  for (const view of ["content","seo","audience","safety"]) {
     byId(view + "-view").hidden = view !== active;
     const tab = byId(view + "-tab");
     if (view === active) tab.setAttribute("aria-current","page");
@@ -273,6 +280,8 @@ function showView(active) {
   }
   if (active === "audience" && !report) loadReport();
 }
+const seoPanel=setupSeo({byId,node,request,setLibrary});
+byId("seo-tab").onclick=()=>showView("seo");
 byId("content-tab").onclick = () => showView("content");
 byId("audience-tab").onclick = () => showView("audience");
 

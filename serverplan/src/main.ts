@@ -6,6 +6,7 @@ import {startLanguage} from './language.js';
 import {startPrivacy} from './privacy.js';
 import {startSite} from './site.js';
 
+document.getElementById('server-page')?.remove();
 mount(App, {target: document.body});
 flushSync();
 startLanguage();

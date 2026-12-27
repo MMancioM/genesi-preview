@@ -165,3 +165,26 @@ td:last-child, th:last-child { text-align:right; }
 #safety-view article { margin-block:1rem }
 #safety-view h2 { margin:0 }
 #backup-report:not(:empty), #session-report:not(:empty) { color:var(--accent); margin-bottom:0 }
+.seo-tools,.seo-form {display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;margin:1.2rem 0}
+.seo-tools input,.seo-form input {flex:1 1 14rem;min-width:0}
+.seo-tools select {max-width:12rem}
+.seo-jump {font-size:.77rem;padding:.28rem .6rem;margin-top:.4rem}
+#seo-list {display:grid;grid-template-columns:minmax(0,1fr);gap:.65rem;margin-top:1rem}
+#seo-list details {overflow-wrap:anywhere;scroll-margin-top:2rem}
+#seo-list summary {cursor:pointer}
+#seo-list summary small,#seo-list dt {color:var(--accent)}
+#seo-list summary strong,#seo-list summary span {display:block;margin-top:.3rem}
+#seo-list summary span {font: .84rem monospace}
+#seo-list details[open]>summary {margin-bottom:1.2rem}
+.seo-meta {margin:1rem auto 0;max-width:52rem}
+.seo-meta>button {float:right}
+.seo-meta h3 {margin:1.6rem 0 .8rem}
+.seo-meta pre {white-space:pre-wrap;font-size:.83rem}
+.seo-meta dd {margin:0 0 .8rem}
+.seo-meta dt {font-size:.82rem}
+.seo-meta details {margin-bottom:1rem}
+.seo-google,.seo-social {background:#fff;color:#3c4043;padding:1rem;border-radius:.85rem;font: .94rem/1.45 system-ui}
+.seo-google strong {display:block;color:#1a0dab;font-size:1.25rem;font-weight:450}
+.seo-google p,.seo-social p {margin:.3rem 0;color:inherit}
+.seo-social {display:flex;align-items:center;gap:1rem;background:#efefee}
+.seo-social img {width:min(28%,140px);aspect-ratio:1;object-fit:cover;border-radius:.5rem}

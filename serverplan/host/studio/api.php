@@ -23,9 +23,12 @@ if($action==='audience'){
     require $private.'/audience.php';
     reply(audience($db,time()));
 }
+if($action==='slug')reply(changeCatalog($db,'slug',input(1200)));
 if($action==='library'){
+    require $private.'/seo.php';
     $app=is_file(APP_KEY) && is_readable(APP_KEY);
-    reply(library(state($db,'catalog'),true)+['appReady'=>$app,'syncEnabled'=>$app,'sync'=>state($db,'sync'),'backup'=>lastBackup()]);
+    $catalog=state($db,'catalog');
+    reply(library($catalog,true)+['seo'=>seoStudio($catalog),'appReady'=>$app,'syncEnabled'=>$app,'sync'=>state($db,'sync'),'backup'=>lastBackup()]);
 }
 if($action==='backup')reply(createBackup($db,$cfg['secret']));
 if($action==='logout-others'){

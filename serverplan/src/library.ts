@@ -15,7 +15,7 @@ function item(row:Media) {
 }
 
 export async function fetchLibrary() {
-  const response = await fetch('/api/',{credentials:'omit',signal:AbortSignal.timeout(8000)});
+  const response = await fetch('/api/?lang='+document.documentElement.lang,{credentials:'omit',signal:AbortSignal.timeout(8000)});
   if (!response.ok) throw Error('Studio offline');
   const data = await response.json();
   if (!Array.isArray(data.items) || !Array.isArray(data.liveSets)) throw Error('Invalid library');

@@ -1,0 +1,6 @@
+# BEGIN GENESI SEO
+RewriteEngine On
+RewriteRule ^(?:(?:en|it)/?)?$ index.php [END]
+RewriteRule ^(?:(?:en|it)/)?(?:music|shows|live-sets|contact)(?:/[a-z0-9-]+)?/?$ index.php [END]
+RewriteRule ^(?:robots\.txt|sitemap\.xml|artwork/[a-z0-9-]+\.jpg)$ index.php [END]
+# END GENESI SEO

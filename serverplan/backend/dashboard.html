@@ -2,16 +2,17 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob: https://i.scdn.co https://image-cdn-ak.spotifycdn.com https://image-cdn-fa.spotifycdn.com https://i.ytimg.com https://www.beatstats.com https://linkstorage.linkfire.com; media-src 'self' blob:; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>GENESI Studio</title>
   <script defer src="diagnostics.js"></script>
-  <link rel="stylesheet" href="studio.css?v=secure4">
+  <link rel="stylesheet" href="studio.css?v=seo51">
   <script defer src="genres.js"></script>
   <script defer src="presaves.js"></script>
   <script defer src="qrcode.js"></script>
-  <script defer src="studio.js?v=secure4"></script>
+  <script defer src="seo.js?v=51"></script>
+  <script defer src="studio.js?v=seo51"></script>
 </head>
 <body>
   <header class="top">
@@ -39,9 +40,19 @@
     <div id="dashboard" hidden>
       <nav class="dashboard-nav" aria-label="Studio">
         <button id="content-tab" type="button" aria-controls="content-view" aria-current="page">Contenuti</button>
+        <button id="seo-tab" type="button" aria-controls="seo-view">SEO &amp; URL</button>
         <button id="audience-tab" type="button" aria-controls="audience-view">Statistiche</button>
         <button id="safety-tab" type="button" aria-controls="safety-view">Sicurezza</button>
       </nav>
+      <section id="seo-view" hidden>
+        <div class="section-head"><h1>SEO &amp; URL</h1><a href="/sitemap.xml" target="_blank" rel="noopener">Sitemap ↗</a></div>
+        <p class="subtle">Anteprima esclusa dai motori di ricerca. I metadati seguono il catalogo. Puoi cambiare solo l’ultima parte del link.</p>
+        <div class="seo-tools">
+          <input type="search" id="seo-search" placeholder="Cerca titolo, artista, città o URL" aria-label="Cerca nella SEO">
+          <select id="seo-kind" aria-label="Tipo di contenuto"><option value="">Tutti</option><option value="section">Sezioni</option><option value="track">Tracce</option><option value="presave">Pre Save</option><option value="show">Show</option><option value="film">Live Sets</option></select>
+        </div>
+        <p role="status" id="seo-status"></p><div id="seo-list"></div>
+      </section>
       <section id="safety-view" hidden>
         <h1>Sicurezza</h1>
         <article class="panel">
