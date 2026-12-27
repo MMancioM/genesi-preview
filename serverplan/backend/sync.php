@@ -1,11 +1,13 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/github-app.php';
 const PROJECT_API='https://api.github.com/repos/MMancioM/genesi-preview';
-function github(string $endpoint,?string $token,?array $payload=null): array {
+function github(string $endpoint,#[SensitiveParameter] ?string $token,?array $payload=null): array {
     $headers=['Accept: application/vnd.github+json','X-GitHub-Api-Version: 2026-03-10','User-Agent: GENESI-Studio'];
     if($token!==null) $headers[]='Authorization: Bearer '.$token;
-    $curl=curl_init(PROJECT_API.$endpoint);
+    $base=$endpoint==='/app/installations/'.STUDIO_INSTALL.'/access_tokens'?'https://api.github.com':PROJECT_API;
+    $curl=curl_init($base.$endpoint);
     $body='';
     if($payload!==null){
         $headers[]='Content-Type: application/json';
@@ -20,7 +22,8 @@ function github(string $endpoint,?string $token,?array $payload=null): array {
         }]);
     $ok=curl_exec($curl);
     $code=curl_getinfo($curl,CURLINFO_HTTP_CODE);
-    check($ok && $code>=200 && $code<300,'GitHub HTTP '.$code.'. Verifica il token e lo stato delle Actions.',502);
+    if($code===401)throw new GitHubUnauthorized('GitHub HTTP 401');
+    check($ok && $code>=200 && $code<300,'GitHub HTTP '.$code.'. Verifica l’app e lo stato delle Actions.',502);
     return $body===''?[]:decode($body);
 }
 function checkedFeed(string $kind,array $feed,array $old): array {
@@ -75,7 +78,7 @@ function applyFeed(array &$c,string $kind,array $feed): void {
     }
     $c['releases']=$rows;
 }
-function syncNow(PDO $db,string $kind,string $run,string $token): array {
+function syncNow(PDO $db,string $kind,string $run): array {
     $time=nowMs();
     $flow=$kind.'.yml';
     if($run===''){
@@ -89,7 +92,7 @@ function syncNow(PDO $db,string $kind,string $run,string $token): array {
         });
         try{
             // Preview changes (including draft genres) never get pushed to the main catalogue.
-            $dispatch=github('/actions/workflows/'.$flow.'/dispatches',$token,['ref'=>'main']);
+            $dispatch=studioAction('/actions/workflows/'.$flow.'/dispatches',['ref'=>'main']);
             $id=(string)($dispatch['workflow_run_id']??'');
             check(preg_match('/^[0-9]{1,20}$/D',$id)===1,'Verifica la richiesta su GitHub.',502);
         } catch(Throwable $e){
@@ -111,7 +114,7 @@ function syncNow(PDO $db,string $kind,string $run,string $token): array {
     $prev=state($db,'sync')[$kind]??[];
     check(preg_match('/^[0-9]{1,20}$/D',$run)===1 && ($prev['id']??null)===$run,'Richiesta sconosciuta.',404);
     if($prev['status']!=='queued')return ['id'=>$run,'status'=>'completed','conclusion'=>$prev['status'],'at'=>$prev['at']??$time];
-    $job=github('/actions/runs/'.$run,$token);
+    $job=studioAction('/actions/runs/'.$run);
     check((string)$job['id']===$run && explode('@',$job['path'])[0]==='.github/workflows/'.$flow && $job['head_branch']==='main' && $job['event']==='workflow_dispatch');
     if($job['status']!=='completed')return ['id'=>$run,'status'=>$job['status']];
     $data=[];

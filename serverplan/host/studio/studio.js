@@ -499,6 +499,7 @@ function syncStatus(kind,message,error=false) {
   state.dataset.state=error?"error":"normal";
 }
 function showSyncControls(data) {
+  byId("app-status").hidden=!data.appReady;
   for (const kind of Object.keys(providers)) {
     const button=byId("refresh-"+kind);
     const previous=data.sync?.[kind];

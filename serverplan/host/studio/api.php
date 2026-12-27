@@ -19,10 +19,12 @@ if($action==='logout'){
 }
 check(signedIn($db),'Sessione scaduta. Accedi di nuovo.',401);
 if($action==='library'){
-    reply(library(state($db,'catalog'),true)+['syncEnabled'=>!empty($cfg['github']),'sync'=>state($db,'sync')]);
+    try { $app=connectStudioApp($cfg); }
+    catch(Throwable $e){ $app=false; error_log('[GENESI] GitHub App: '.get_class($e).' '.(int)$e->getCode()); }
+    reply(library(state($db,'catalog'),true)+['appReady'=>$app,'syncEnabled'=>$app||!empty($cfg['github']),'sync'=>state($db,'sync')]);
 }
 if(in_array($action,['music','tour'],true)){
-    reply(syncNow($db,$action,(string)($_GET['run']??''),$cfg['github']));
+    reply(syncNow($db,$action,(string)($_GET['run']??'')));
 }
 if(in_array($action,['live-sets','presaves','delete-presave'],true))reply(changeCatalog($db,$action,input()));
 if($action==='upload'){

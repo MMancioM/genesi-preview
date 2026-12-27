@@ -12,3 +12,7 @@ deployment.json
 deploy/studio.py
 host/studio/install.php
 host/studio/install.js
+
+*.pem
+*.key
+github.lock
