@@ -1,4 +1,3 @@
-const studio = 'https://genesi-studio.shinycrust32.chatgpt.site';
 interface Media {
   id:string;
   kind:string;
@@ -9,10 +8,10 @@ interface Media {
 }
 function item(row:Media) {
   const local = !!row.src && /^\/api\/media\.php\?id=[a-f0-9]{32}$/.test(row.src);
-  if (typeof row.id !== 'string' || (row.src && !local && !/^\/files\/[a-f0-9-]{36}$/.test(row.src)) ||
+  if (typeof row.id !== 'string' || (row.src && !local) ||
       (row.url && !/^https:\/\//.test(row.url)) || (row.youtube && !/^[\w-]{11}$/.test(row.youtube)))
     throw Error('Invalid Studio entry');
-  return {...row,src:row.src ? (local ? row.src : studio + row.src) : ''};
+  return {...row,src:row.src || ''};
 }
 
 export async function fetchLibrary() {

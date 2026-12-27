@@ -63,7 +63,6 @@ function library(array $c,bool $admin): array {
     $music=tracks($c);
     if($admin){
         $all=array_merge($ps,$sets,array_values($music),$hero);
-        foreach($all as &$item) if(str_starts_with($item['src']??'','/files/'))$item['src']=OLD_MEDIA.$item['src'];
         return ['items'=>$all,'setRevision'=>$c['revision'],'analytics'=>true,'showCount'=>count($c['shows'])];
     }
     $public=fn($rows)=>array_values(array_filter($rows,fn($v)=>$v['published']));

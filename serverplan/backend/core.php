@@ -5,7 +5,6 @@ ini_set('display_errors', '0');
 ini_set('zend.exception_ignore_args','1');
 umask(0077);
 const ORIGIN = 'https://preview.genesimusic.com';
-const OLD_MEDIA = 'https://genesi-studio.shinycrust32.chatgpt.site';
 const CONFIG = __DIR__.'/credentials.json';
 const FILES = __DIR__.'/uploads';
 const SESSION_NAME = '__Host-genesi';
@@ -35,7 +34,7 @@ function guard(bool $api=false): void {
     header('X-Robots-Tag: noindex, nofollow');
     header('Cache-Control: private, no-store');
     header('X-Frame-Options: DENY');
-    header("Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob: ".OLD_MEDIA."/files/; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
+    header("Content-Security-Policy: default-src 'none'; script-src 'self'; connect-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; form-action 'none'; base-uri 'none'");
     set_exception_handler(function(Throwable $e){
         if($e instanceof Problem) reply(['error'=>$e->getMessage()],$e->getCode());
         error_log('[GENESI] '.get_class($e).' '.basename($e->getFile()).':'.$e->getLine());

@@ -11,3 +11,7 @@ const data=JSON.parse(read('src/catalog.json'));
 assert(data.releases.length>0 && data.shows.length>0);
 assert(!data.releases.some(t=>/\bextended\b/i.test(t.title)));
 console.log(data.releases.length, 'releases,',data.shows.length,'shows. No social links.');
+for (const name of readdirSync('dist/build').filter(n=>n.endsWith('.js'))) {
+  assert.doesNotMatch(read('dist/build/'+name,'utf8'),/genesi-studio\.shinycrust32\.chatgpt\.site/);
+}
+assert.doesNotMatch(html,/genesi-studio\.shinycrust32\.chatgpt\.site/);
