@@ -8,10 +8,11 @@ interface Media {
   tracklist?:string;
 }
 function item(row:Media) {
-  if (typeof row.id !== 'string' || (row.src && !/^\/files\/[a-f0-9-]{36}$/.test(row.src)) ||
+  const local = !!row.src && /^\/api\/media\.php\?id=[a-f0-9]{32}$/.test(row.src);
+  if (typeof row.id !== 'string' || (row.src && !local && !/^\/files\/[a-f0-9-]{36}$/.test(row.src)) ||
       (row.url && !/^https:\/\//.test(row.url)) || (row.youtube && !/^[\w-]{11}$/.test(row.youtube)))
     throw Error('Invalid Studio entry');
-  return {...row,src:row.src ? studio + row.src : ''};
+  return {...row,src:row.src ? (local ? row.src : studio + row.src) : ''};
 }
 
 export async function fetchLibrary() {

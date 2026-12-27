@@ -3,3 +3,12 @@ dist/
 .env*
 *.zip
 *.local.php
+__pycache__/
+seed.json
+install.key
+credentials.json
+*.secret
+deployment.json
+deploy/studio.py
+host/studio/install.php
+host/studio/install.js

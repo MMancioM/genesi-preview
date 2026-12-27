@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data: blob:; media-src 'self' blob: https://genesi-studio.shinycrust32.chatgpt.site/files/; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; form-action 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>GENESI Studio</title>
+  <script defer src="diagnostics.js"></script>
+  <link rel="stylesheet" href="studio.css">
+  <script defer src="genres.js"></script>
+  <script defer src="presaves.js"></script>
+  <script defer src="qrcode.js"></script>
+  <script defer src="studio.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="brand">GENESI <span>Studio</span></div>
+    <div class="top-links"><a href="../" target="_blank" rel="noopener noreferrer">Apri l’anteprima</a><button id="logout" type="button" hidden>Esci</button></div>
+  </header>
+  <main>
+    <section id="access" class="panel" aria-labelledby="access-title">
+      <h1 id="access-title">Accedi a Studio</h1>
+      <p class="subtle" id="access-hint">Verifica della sessione…</p>
+      <form id="session" method="post" hidden>
+        <label>Email<input id="email" type="email" autocomplete="username" required></label>
+        <label id="activation-field" hidden>Codice di attivazione<input id="activation" autocomplete="off" autocapitalize="characters" maxlength="24" spellcheck="false"></label>
+        <section id="pairing" hidden>
+          <p>Inquadra il codice con l’app di autenticazione, ad esempio Password di Apple o Google Authenticator.</p>
+          <img alt="Codice QR per l’app di autenticazione" id="qr">
+          <details><summary>Preferisco inserire la chiave a mano</summary><code id="manual-key"></code></details>
+        </section>
+        <label id="password-field"><span id="password-label">Password</span><input id="password" type="password" required autocomplete="current-password" maxlength="72"></label>
+        <label id="pin-field">Codice dell’app di autenticazione<input type="text" id="pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
+        <button class="primary" type="submit">Accedi</button>
+      </form>
+      <p id="access-status" class="status" role="status"></p>
+    </section>
+    <div id="dashboard" hidden>
+      <nav class="dashboard-nav" aria-label="Studio">
+        <button id="content-tab" type="button" aria-controls="content-view" aria-current="page">Contenuti</button>
+        <button id="audience-tab" type="button" aria-controls="audience-view">Statistiche</button>
+      </nav>
+      <section id="content-view">
+        <div class="section-head"><h1>Contenuti</h1>
+          <div class="create-actions"><button id="new-content" type="button">Nuovo Live Set</button>
+            <button id="new-presave" class="primary" type="button">Nuovo Pre Save</button></div>
+        </div>
+        <p class="subtle">Le modifiche sono visibili su preview.genesimusic.com. I due aggiornamenti manuali aggiornano anche il catalogo di GitHub Pages.</p>
+        <p id="presave-feedback" class="status" role="status"></p>
+        <div class="overview" id="content-summary"></div>
+        <div class="sync-grid">
+          <section class="panel sync" aria-labelledby="music-title">
+            <div class="section-head">
+              <h2 id="music-title"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><circle cx="12" cy="12" r="2"/><path d="M6 12a6 6 0 0 1 6-6m0 12a6 6 0 0 0 6-6"/></svg>Discografia</h2>
+              <a href="https://github.com/MMancioM/genesi-preview/actions/workflows/music.yml" aria-label="Cronologia Spotify su GitHub" target="_blank" rel="noopener noreferrer">Cronologia ↗</a>
+            </div>
+            <p class="subtle" id="music-state" role="status">Aggiornamento manuale</p>
+            <button type="button" id="refresh-music" hidden>Aggiorna da Spotify</button>
+          </section>
+          <section class="panel sync" aria-labelledby="tour-title">
+            <div class="section-head">
+              <h2 id="tour-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7.5 3v4m9-4v4M3 10h18m-14 5h3m4 0h3"/></svg>Show</h2>
+              <a href="https://github.com/MMancioM/genesi-preview/actions/workflows/tour.yml" aria-label="Cronologia Bandsintown su GitHub" target="_blank" rel="noopener noreferrer">Cronologia ↗</a>
+            </div>
+            <p class="subtle" id="tour-state" role="status">Aggiornamento manuale</p>
+            <button type="button" id="refresh-tour" hidden>Aggiorna da Bandsintown</button>
+          </section>
+        </div>
+        <p class="subtle" id="missing-genres" hidden></p>
+        <section class="panel sets-panel" aria-labelledby="sets-heading">
+          <div class="section-head">
+            <h2 id="sets-heading">Live Sets</h2>
+            <button type="button" class="primary" id="save-order" disabled>Salva ordine</button>
+          </div>
+          <p class="subtle">Usa le frecce per cambiare l’ordine sul sito. I nuovi set compaiono in cima.</p>
+          <ol id="sets-list"></ol>
+          <p class="status" id="order-status" role="status"></p>
+        </section>
+        <div class="panel archive">
+          <div class="section-head"><h2>Archivio</h2><span id="archive-count" class="subtle" role="status"></span></div>
+          <div class="toolbar">
+            <label>Cerca<input id="archive-search" type="search" placeholder="Titolo, artista o etichetta"></label>
+            <label>Tipo<select id="archive-filter"><option value="">Tutti i contenuti</option></select></label>
+          </div>
+          <ul id="archive-list"></ul>
+        </div>
+      </section>
+      <section id="audience-view" hidden>
+        <div class="section-head"><h1>Statistiche</h1><button id="load-audience" type="button">Aggiorna</button></div>
+        <p class="subtle">Interazioni dei visitatori che hanno consentito le statistiche. I totali includono azioni ripetute.</p>
+        <div class="overview" id="audience-totals"></div>
+        <div class="panel">
+          <div class="section-head"><h2>Attività giornaliera</h2></div>
+          <div class="toolbar">
+            <label>Periodo<select id="audience-days"><option value="90">Ultimi 90 giorni</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label>
+            <label>Interazione<select id="audience-event"><option value="">Tutte le interazioni</option></select></label>
+          </div>
+          <p id="audience-status" class="status" role="status"></p>
+          <div id="audience-report"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+  <dialog id="content-dialog" aria-labelledby="editor-title">
+    <div class="section-head"><h2 id="editor-title">Nuovo contenuto</h2><button id="close-editor" class="close" type="button" aria-label="Chiudi editor">×</button></div>
+    <form id="editor" method="post">
+      <div class="fields">
+        <label>Destinazione<select name="kind"><option value="track" hidden>Traccia esistente</option><option value="film">Live Set</option><option value="hero">Video di sfondo della home</option></select></label>
+        <label>Titolo<input name="title" maxlength="180" required></label>
+      </div>
+      <div class="fields" id="track-fields">
+        <label>Artista<input name="artist" maxlength="180"></label>
+        <label>Etichetta<input name="label" maxlength="180"></label>
+        <label>Anno<select name="year"><option value="">Seleziona l’anno</option></select></label>
+        <label>Genere Beatport<select name="genre"><option value="">Seleziona il genere</option></select></label>
+        <label class="wide">Link ascolta / salva<input name="url" type="url" placeholder="https://"></label>
+      </div>
+      <div id="set-tabs" role="tablist" aria-label="Live Set" hidden>
+        <button type="button" id="video-tab" role="tab" aria-controls="video-panel" aria-selected="true">Video</button>
+        <button type="button" id="tracklist-tab" role="tab" aria-controls="tracklist-panel" aria-selected="false" tabindex="-1">Tracklist</button>
+      </div>
+      <div id="video-panel">
+      <label id="caption-field">Descrizione breve<input name="caption" maxlength="180"></label>
+      <label id="youtube-field">Link YouTube <span class="subtle">facoltativo se carichi un video</span><input name="youtube" type="url" placeholder="https://www.youtube.com/watch?v=…"></label>
+      <label id="cover-field">Copertina <span class="subtle">facoltativa</span><input name="cover" placeholder="URL HTTPS della copertina"><small>Per YouTube puoi lasciare vuoto questo campo. La miniatura viene aggiunta automaticamente.</small></label>
+      <label id="upload-field"><span id="file-title">File</span><input name="media" type="file"><small id="file-tip">Fino a 90 MiB.</small></label>
+      <div id="file-link"></div>
+      </div>
+      <div id="tracklist-panel" role="tabpanel" aria-labelledby="tracklist-tab" hidden>
+        <label>Link tracklist
+          <input type="url" name="tracklist" maxlength="1800" placeholder="https://…" aria-describedby="tracklist-help" autocomplete="off">
+        </label>
+        <small id="tracklist-help">Il pulsante Tracklist apre questo link in una nuova scheda. Lascia il campo vuoto per nasconderlo.</small>
+      </div>
+      <label class="checkbox"><input name="published" type="checkbox" checked> Mostra sul sito</label>
+      <div class="editor-actions"><button id="save-content" class="primary" type="submit">Salva contenuto</button></div>
+      <p id="edit-status" class="status" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="clip-dialog" aria-labelledby="clip-title">
+    <div class="section-head"><h2 id="clip-title">Anteprima audio</h2><button class="close" id="clip-close" aria-label="Chiudi">×</button></div>
+    <strong id="clip-name"></strong>
+    <p>Carica solo un estratto autorizzato. MP3 consigliato, massimo 90 MiB. Il file pubblicato sarà accessibile a tutti.</p>
+    <label>Scegli anteprima<input type="file" id="clip-file" accept=".mp3,audio/mpeg"></label>
+    <audio controls hidden preload="none" id="clip-player"></audio>
+    <p id="clip-status" role="status"></p>
+    <div class="ps-actions"><button class="primary" id="clip-save" disabled>Pubblica anteprima</button><button id="clip-remove">Rimuovi anteprima</button></div>
+  </dialog>
+  <dialog id="presave-dialog" aria-labelledby="presave-heading">
+    <div class="section-head"><h2 id="presave-heading">Nuovo Pre Save</h2><button class="close" type="button" id="presave-close" aria-label="Chiudi Pre Save">×</button></div>
+    <form id="presave-form" method="post">
+      <div class="ps-art">
+        <div class="ps-preview">
+          <span aria-hidden="true">GENESI</span>
+          <img alt="Anteprima copertina" id="ps-image" hidden>
+          <span class="ps-tag">Pre Save</span>
+        </div>
+        <div>
+          <label>Copertina <input type="file" name="artwork" accept="image/jpeg,image/png,image/webp"></label>
+          <small>JPG, PNG o WebP. Ritaglio quadrato al centro. Senza copertina usiamo la grafica GENESI.</small>
+          <button type="button" id="ps-reset" hidden>Rimuovi copertina</button>
+        </div>
+      </div>
+      <div class="fields">
+        <label>Titolo<input name="title" maxlength="180" required></label>
+        <label>Artisti<input name="artist" value="GENESI" maxlength="180" required></label>
+        <label class="wide">Link Pre Save<input name="url" type="url" autocomplete="off" placeholder="https://" maxlength="1800" required></label>
+        <label>Data di uscita <small>Facoltativa</small><input type="date" name="releaseDate" min="2023-01-01" max="2099-12-31"></label>
+        <label>Etichetta <small>Facoltativa</small><input name="label" maxlength="180"></label>
+        <label class="wide">Genere Beatport<select name="genre"><option value="">Facoltativo</option></select></label>
+      </div>
+      <label class="checkbox"><input type="checkbox" name="published" checked><span id="ps-visibility">Mostra sul sito</span></label>
+      <small>Il Pre Save resta in cima a Musica fino a quando lo nascondi o lo elimini.</small>
+      <p class="status" id="presave-error" role="alert"></p>
+      <div class="ps-actions">
+        <button id="ps-remove" type="button" class="danger" hidden>Elimina Pre Save</button>
+        <button id="ps-save" type="submit" class="primary">Pubblica Pre Save</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="presave-confirm" aria-labelledby="ps-confirm-title" aria-describedby="ps-confirm-text">
+    <h2 id="ps-confirm-title">Eliminare il Pre Save?</h2>
+    <p id="ps-confirm-text"></p>
+    <div class="ps-actions"><button type="button" id="ps-cancel" autofocus>Annulla</button>
+      <button type="button" id="ps-confirm" class="danger">Elimina Pre Save</button></div>
+  </dialog>
+</body>
+</html>
