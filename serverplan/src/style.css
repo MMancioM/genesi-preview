@@ -506,3 +506,5 @@ body:has(dialog[open]) {overflow:hidden}
 #preview-status:not(:empty) {margin:0 var(--gutter) 1rem;color:var(--accent)}
 
 #sets-empty {margin-inline:var(--gutter);color:var(--dim)}
+#legal-dialog a, #privacy-info a { text-decoration:underline; text-underline-offset:.18em; overflow-wrap:anywhere }
+#privacy-info p { margin-block:.85rem }

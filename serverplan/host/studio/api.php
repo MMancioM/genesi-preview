@@ -7,6 +7,7 @@ require $private.'/auth.php';
 require $private.'/catalog.php';
 require $private.'/sync.php';
 require $private.'/media.php';
+require $private.'/recovery.php';
 $action=(string)($_GET['action']??'');
 $cfg=config();
 $db=connectDb($cfg);
@@ -23,9 +24,13 @@ if($action==='audience'){
     reply(audience($db,time()));
 }
 if($action==='library'){
-    try { $app=connectStudioApp($cfg); }
-    catch(Throwable $e){ $app=false; error_log('[GENESI] GitHub App: '.get_class($e).' '.(int)$e->getCode()); }
-    reply(library(state($db,'catalog'),true)+['appReady'=>$app,'syncEnabled'=>$app||!empty($cfg['github']),'sync'=>state($db,'sync')]);
+    $app=is_file(APP_KEY) && is_readable(APP_KEY);
+    reply(library(state($db,'catalog'),true)+['appReady'=>$app,'syncEnabled'=>$app,'sync'=>state($db,'sync'),'backup'=>lastBackup()]);
+}
+if($action==='backup')reply(createBackup($db,$cfg['secret']));
+if($action==='logout-others'){
+    sql($db,'DELETE FROM genesi_sessions WHERE digest<>?',[sessionDigest()]);
+    reply(['ok'=>true]);
 }
 if(in_array($action,['music','tour'],true)){
     reply(syncNow($db,$action,(string)($_GET['run']??'')));

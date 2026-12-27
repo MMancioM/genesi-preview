@@ -27,7 +27,7 @@ window.genesiPrivacy = (() => {
   function write(name, value, days) {
     try {
       if (served) {
-        document.cookie = name + "=" + value + "; Max-Age=" + days * 86400 + "; Path=" + path + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
+        document.cookie = name + "=" + value + "; Max-Age=" + Math.floor(days * 86400) + "; Path=" + path + "; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : "");
       } else if (days) localStorage.setItem(name, value);
       else localStorage.removeItem(name);
     } catch {warnOnce();}
@@ -51,6 +51,7 @@ window.genesiPrivacy = (() => {
     return null;
   }
   let record = read();
+  let previousGpc = gpc();
   let resume = null;
   let activeKey = null;
   const allowed = key => !gpc() && read()?.[keys.indexOf(key)] === "1";
@@ -121,7 +122,9 @@ window.genesiPrivacy = (() => {
   }
   function refresh() {
     const current = read();
-    if (current !== record) {
+    if (current !== record || previousGpc !== gpc()) {
+      previousGpc=gpc();
+      if(!allowed("stats"))browserId();
       record = current;
       window.dispatchEvent(new Event("genesi-privacy-change"));
       if (!record) open();

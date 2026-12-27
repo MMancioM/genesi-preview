@@ -29,6 +29,8 @@ function reply(array $result,int $status=200): never {
     exit;
 }
 function guard(bool $api=false): void {
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    header('Strict-Transport-Security: max-age=86400');
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
     header('X-Robots-Tag: noindex, nofollow');

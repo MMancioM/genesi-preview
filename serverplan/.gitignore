@@ -16,3 +16,5 @@ host/studio/install.js
 *.pem
 *.key
 github.lock
+
+recovery/

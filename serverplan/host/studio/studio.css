@@ -161,3 +161,7 @@ td:last-child, th:last-child { text-align:right; }
 #breakdown strong { color:var(--accent) }
 #audience-report { max-height:28rem }
 #audience-report th { position:sticky; top:0; background:var(--card) }
+.dashboard-nav { flex-wrap:wrap }
+#safety-view article { margin-block:1rem }
+#safety-view h2 { margin:0 }
+#backup-report:not(:empty), #session-report:not(:empty) { color:var(--accent); margin-bottom:0 }

@@ -52,16 +52,36 @@ function limitLogin(PDO $db,string $ip,string $key): void {
 function sessionDigest(): string {
     return hash('sha256',(string)($_COOKIE[SESSION_NAME]??''));
 }
+const IDLE_SECONDS=1800;
 function signedIn(PDO $db): bool {
-    return (bool)sql($db,'SELECT 1 FROM genesi_sessions WHERE digest=? AND expires>?',[sessionDigest(),time()])->fetchColumn();
+    if(!is_string($_COOKIE[SESSION_NAME]??null)||!preg_match('/^[a-f0-9]{64}$/D',$_COOKIE[SESSION_NAME]))return false;
+    return transaction($db,function()use($db){
+        $id=sessionDigest();
+        $now=time();
+        $end=sql($db,'SELECT expires FROM genesi_sessions WHERE digest=?'.locked($db),[$id])->fetchColumn();
+        if(!$end||$end<=$now)return false;
+        // A separate row expires at the absolute deadline. Existing sessions
+        // get an idle clock on their first request following this upgrade.
+        $clock=hash('sha256','idle:'.$id);
+        $last=sql($db,'SELECT attempts FROM genesi_limits WHERE digest=?',[$clock])->fetchColumn();
+        if($last!==false && $last+IDLE_SECONDS<=$now){
+            sql($db,'DELETE FROM genesi_sessions WHERE digest=?',[$id]);
+            return false;
+        }
+        if($last===false)sql($db,'INSERT INTO genesi_limits VALUES (?,?,?)',[$clock,$now,$end]);
+        elseif($last<$now)sql($db,'UPDATE genesi_limits SET attempts=? WHERE digest=?',[$now,$clock]);
+        return true;
+    });
 }
 function cookieForStudio(string $value,int $expires): void {
     setcookie(SESSION_NAME,$value,['expires'=>$expires,'secure'=>true,'httponly'=>true,'path'=>'/','samesite'=>'Strict']);
 }
 function authenticate(PDO $db,array $data,string $action,array $cfg): array {
     limitLogin($db,$_SERVER['REMOTE_ADDR']??'unknown',$cfg['secret']);
+    foreach(['email','password','pin','activation'] as $field)check(!isset($data[$field])||is_string($data[$field]));
     $email=strtolower(trim((string)($data['email']??'')));
     $pass=(string)($data['password']??'');
+    check(!str_contains($pass,chr(0)));
     $pin=(string)($data['pin']??'');
     $activation=strtoupper(trim((string)($data['activation']??'')));
     $token=bin2hex(random_bytes(32));
@@ -81,6 +101,7 @@ function authenticate(PDO $db,array $data,string $action,array $cfg): array {
         $a['step']=validStep(getSeed($a['totp'],$cfg['secret']),$pin,$a['step']??0,time());
         saveState($db,'owner',$a);
         sql($db,'INSERT INTO genesi_sessions VALUES (?,?)',[hash('sha256',$token),$end]);
+        sql($db,'INSERT INTO genesi_limits VALUES (?,?,?)',[hash('sha256','idle:'.hash('sha256',$token)),time(),$end]);
         return ['signedIn'=>true];
     });
     if(!empty($result['signedIn'])) cookieForStudio($token,$end);

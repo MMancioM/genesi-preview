@@ -251,6 +251,7 @@ function enterStudio(data) {
   showView("content");
   byId("new-presave").focus({preventScroll:true});
   showSyncControls(data);
+  displayBackup(data.backup);
 }
 
 byId("logout").onclick=async()=>{
@@ -263,8 +264,8 @@ byId("archive-search").oninput = renderArchive;
 byId("archive-filter").onchange = renderArchive;
 
 function showView(active) {
-  log("info","Studio",active==="audience"?"Apertura statistiche":"Apertura contenuti");
-  for (const view of ["content","audience"]) {
+  log("info","Studio",active==="safety"?"Apertura sicurezza":active==="audience"?"Apertura statistiche":"Apertura contenuti");
+  for (const view of ["content","audience","safety"]) {
     byId(view + "-view").hidden = view !== active;
     const tab = byId(view + "-tab");
     if (view === active) tab.setAttribute("aria-current","page");
@@ -274,6 +275,29 @@ function showView(active) {
 }
 byId("content-tab").onclick = () => showView("content");
 byId("audience-tab").onclick = () => showView("audience");
+
+byId("safety-tab").onclick=()=>showView("safety");
+function displayBackup(data){
+  byId("backup-report").textContent=data
+    ? "Verifica riuscita · "+new Date(data.time*1000).toLocaleString("it-IT")+" · "+(data.bytes/1e6).toFixed(1)+" MB · "+data.files+" file · "+data.tracks+" tracce · "+data.sets+" Live Sets · "+data.presaves+" Pre Save · "+data.shows+" show · "+data.mode
+    : "Nessuna copia verificata.";
+}
+byId("backup-create").onclick=async({currentTarget:button})=>{
+  button.disabled=true;
+  const status=byId("backup-report");
+  status.textContent="Copia e verifica in corso…";
+  try{displayBackup(await request("backup"));}
+  catch(e){status.textContent=e.message;}
+  finally{button.disabled=false;}
+};
+byId("logout-others").onclick=async({currentTarget:button})=>{
+  if(!confirm("Disconnettere Studio sugli altri dispositivi?"))return;
+  button.disabled=true;
+  const status=byId("session-report");
+  try{await request("logout-others");status.textContent="Altre sessioni disconnesse.";}
+  catch(e){status.textContent=e.message;}
+  finally{button.disabled=false;}
+};
 
 function showSetPanel(name,focus=false){
   for(const key of ["video","tracklist"]){

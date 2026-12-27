@@ -7,11 +7,11 @@
   <meta name="robots" content="noindex">
   <title>GENESI Studio</title>
   <script defer src="diagnostics.js"></script>
-  <link rel="stylesheet" href="studio.css?v=stats1">
+  <link rel="stylesheet" href="studio.css?v=secure4">
   <script defer src="genres.js"></script>
   <script defer src="presaves.js"></script>
   <script defer src="qrcode.js"></script>
-  <script defer src="studio.js?v=stats1"></script>
+  <script defer src="studio.js?v=secure4"></script>
 </head>
 <body>
   <header class="top">
@@ -40,7 +40,24 @@
       <nav class="dashboard-nav" aria-label="Studio">
         <button id="content-tab" type="button" aria-controls="content-view" aria-current="page">Contenuti</button>
         <button id="audience-tab" type="button" aria-controls="audience-view">Statistiche</button>
+        <button id="safety-tab" type="button" aria-controls="safety-view">Sicurezza</button>
       </nav>
+      <section id="safety-view" hidden>
+        <h1>Sicurezza</h1>
+        <article class="panel">
+          <h2>Backup e ripristino</h2>
+          <p>La copia cifrata resta nella cartella privata di Serverplan. Include catalogo, media collegati, account, stato degli aggiornamenti e totali giornalieri. Le chiavi di accesso vanno conservate separatamente.</p>
+          <p class="subtle">Studio rilegge la copia, ricostruisce il catalogo in isolamento e controlla ogni file. Il sito resta invariato. Puoi conservare fino a tre copie sul server.</p>
+          <button id="backup-create" type="button" class="primary">Crea e verifica backup</button>
+          <p id="backup-report" role="status"></p>
+        </article>
+        <article class="panel">
+          <h2>Accessi a Studio</h2>
+          <p>La sessione dura al massimo 8 ore e scade dopo 30 minuti senza richieste a Studio. Per accedere servono password e codice dell’app.</p>
+          <button id="logout-others" type="button">Disconnetti le altre sessioni</button>
+          <p id="session-report" role="status"></p>
+        </article>
+      </section>
       <section id="content-view">
         <div class="section-head"><h1>Contenuti</h1>
           <div class="create-actions"><button id="new-content" type="button">Nuovo Live Set</button>

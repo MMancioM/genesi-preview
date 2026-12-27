@@ -125,3 +125,18 @@ foreach(['session'=>4,'visit'=>5,'unique'=>3,'country'=>5] as $e=>$n)
     expect(array_sum(array_column(array_filter($r['rows'],fn($v)=>$v['event']===$e),'total'))===$n);
 expect(audience($pdo,$t+91*86400)['rows']===[]);
 echo "Audience checks passed\n";
+
+$_COOKIE[SESSION_NAME]=bin2hex(random_bytes(32));
+sql($pdo,'INSERT INTO genesi_sessions VALUES (?,?)',[sessionDigest(),time()+3600]);
+expect(signedIn($pdo));
+$clock=hash('sha256','idle:'.sessionDigest());
+sql($pdo,'UPDATE genesi_limits SET attempts=? WHERE digest=?',[time()-IDLE_SECONDS,$clock]);
+expect(!signedIn($pdo) && !signedIn($pdo));
+unset($_COOKIE[SESSION_NAME]);
+$state=snapshotState($pdo);
+expect(!isset($state['sessions'],$state['limits']) && isset($state['owner']['password']));
+$test=restoreTest(['state'=>$state,'files'=>[]],$cfg['secret']);
+expect($test['mode']==='SQLite in memoria' && $test['tracks']===count($state['catalog']['releases']));
+expect(backupPassword($cfg['secret'])!==$cfg['secret']);
+denied(fn()=>mediaManifest(['records'=>[['src'=>'/other']]],__DIR__),409);
+echo "Session and isolated restore checks passed\n";

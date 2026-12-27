@@ -83,7 +83,7 @@ function audience(PDO $db,int $now): array {
         $date=substr($record['name'],strlen($p));
         $day=decode($record['payload']);
         foreach([7,30,90] as $n)if($date>=gmdate('Y-m-d',$now-($n-1)*86400))$unique[$n]+=$day['seen'];
-        $rows[]=['day'=>$date,'event'=>'unique','item'=>'Browser unici','total'=>count($day['seen'])];
+        $rows[]=['day'=>$date,'event'=>'unique','item'=>'Browser unici','total'=>count($day['seen'])+($day['uniqueCount']??0)];
         foreach($day['rows'] as $row)$rows[]=['day'=>$date]+$row;
     }
     return ['rows'=>$rows,'unique'=>array_map('count',$unique),'today'=>gmdate('Y-m-d',$now),'preview'=>$p==='stats_preview:'];

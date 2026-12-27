@@ -5,6 +5,10 @@ header('X-Robots-Tag: noindex, nofollow');
 header('Cache-Control: private, no-store');
 header('Content-Type: text/html; charset=utf-8');
 header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+header('Strict-Transport-Security: max-age=86400');
+header('X-Frame-Options: DENY');
+header("Content-Security-Policy: frame-ancestors 'none'; base-uri 'none'; object-src 'none'; form-action 'none'");
 header('X-Content-Type-Options: nosniff');
 $page = @file_get_contents(__DIR__ . '/site/index.html');
 if ($page === false) {

@@ -42,7 +42,7 @@ function installationToken(#[SensitiveParameter] string $rejected=''): string {
     } finally {fclose($lock);}
 }
 function studioAction(string $path,?array $body=null): array {
-    if(!is_file(APP_KEY))return github($path,config()['github'],$body);
+    check(is_file(APP_KEY),'GitHub App non configurata.',503);
     $token=installationToken();
     try {return github($path,$token,$body);}
     catch(GitHubUnauthorized $e){
@@ -51,23 +51,3 @@ function studioAction(string $path,?array $body=null): array {
     }
 }
 final class GitHubUnauthorized extends RuntimeException {}
-
-// Only called by the signed-in owner. Provision from a private cPanel upload once.
-function connectStudioApp(array $cfg): bool {
-    if(is_file(APP_KEY))return true;
-    $keys=glob(__DIR__.'/genesi-studio-mmanciom*.pem');
-    if(count($keys)!==1 || is_link($keys[0]))return false;
-    $candidate=$keys[0];
-    $grant=mintGrant($candidate);
-    foreach(['music','tour'] as $name){
-        $workflow=github('/actions/workflows/'.$name.'.yml',$grant['token']);
-        check(($workflow['state']??'')==='active' && ($workflow['path']??'')==='.github/workflows/'.$name.'.yml',
-            'Workflow GitHub non disponibile.',502);
-    }
-    writePrivate(APP_CACHE,encode($grant));
-    writePrivate(APP_KEY,file_get_contents($candidate));
-    unset($cfg['github']);
-    writePrivate(CONFIG,encode($cfg));
-    unlink($candidate);
-    return true;
-}
