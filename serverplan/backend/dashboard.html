@@ -7,12 +7,13 @@
   <meta name="robots" content="noindex">
   <title>GENESI Studio</title>
   <script defer src="diagnostics.js"></script>
-  <link rel="stylesheet" href="studio.css?v=seo51">
+  <link rel="stylesheet" href="studio.css?v=gsc52">
   <script defer src="genres.js"></script>
   <script defer src="presaves.js"></script>
   <script defer src="qrcode.js"></script>
-  <script defer src="seo.js?v=51"></script>
-  <script defer src="studio.js?v=seo51"></script>
+  <script defer src="search.js?v=52"></script>
+  <script defer src="seo.js?v=52"></script>
+  <script defer src="studio.js?v=gsc52"></script>
 </head>
 <body>
   <header class="top">
@@ -41,9 +42,37 @@
       <nav class="dashboard-nav" aria-label="Studio">
         <button id="content-tab" type="button" aria-controls="content-view" aria-current="page">Contenuti</button>
         <button id="seo-tab" type="button" aria-controls="seo-view">SEO &amp; URL</button>
+        <button id="search-tab" type="button" aria-controls="search-view">Search Console</button>
         <button id="audience-tab" type="button" aria-controls="audience-view">Statistiche</button>
         <button id="safety-tab" type="button" aria-controls="safety-view">Sicurezza</button>
       </nav>
+      <section id="search-view" hidden>
+        <div class="section-head"><h1>Google Search Console</h1>
+          <a href="https://search.google.com/search-console?resource_id=sc-domain%3Agenesimusic.com" target="_blank" rel="noopener noreferrer">Apri Google ↗</a>
+        </div>
+        <p class="subtle">Ricerca web · genesimusic.com e www · Anteprima esclusa</p>
+        <div class="seo-tools">
+          <select aria-label="Periodo di ricerca" id="google-days">
+            <option value="7">Ultimi 7 giorni</option><option value="28" selected>Ultimi 28 giorni</option><option value="90">Ultimi 90 giorni</option>
+          </select>
+          <button type="button" class="primary" id="google-refresh">Aggiorna dati</button>
+        </div>
+        <p id="google-status" role="status">Premi Aggiorna dati per leggere il rendimento su Google.</p>
+        <div class="overview" id="google-stats"></div>
+        <div id="google-results"></div>
+        <div class="panel gsc-inspect">
+          <h2>Indicizzazione</h2>
+          <p>Controlla la versione di genesimusic.com conosciuta da Google. La nuova versione è ancora in anteprima.</p>
+          <button type="button" id="google-home">Verifica homepage pubblica</button>
+          <p id="google-home-result" role="status"></p>
+          <p class="subtle">Per gli altri URL, apri la scheda del contenuto in SEO &amp; URL e scegli la lingua.</p>
+        </div>
+        <details class="panel gsc-config"><summary>Configurazione Google Cloud</summary>
+          <p>Accesso in sola lettura. Il certificato pubblico serve per associare Studio al service account di Google.</p>
+          <button type="button" id="google-setup">Mostra certificato pubblico</button>
+          <pre id="google-certificate"></pre>
+        </details>
+      </section>
       <section id="seo-view" hidden>
         <div class="section-head"><h1>SEO &amp; URL</h1><a href="/sitemap.xml" target="_blank" rel="noopener">Sitemap ↗</a></div>
         <p class="subtle">Anteprima esclusa dai motori di ricerca. I metadati seguono il catalogo. Puoi cambiare solo l’ultima parte del link.</p>

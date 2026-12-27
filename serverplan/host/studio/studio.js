@@ -35,7 +35,7 @@ function node(tag, value, className) {
 }
 function tile(label, total) {
   const card = node("article");
-  card.append(node("span",label,"subtle"),node("strong",number.format(total)));
+  card.append(node("span",label,"subtle"),node("strong",typeof total==="number"?number.format(total):total));
   return card;
 }
 
@@ -272,7 +272,7 @@ byId("archive-filter").onchange = renderArchive;
 
 function showView(active) {
   log("info","Studio",active==="safety"?"Apertura sicurezza":active==="audience"?"Apertura statistiche":"Apertura contenuti");
-  for (const view of ["content","seo","audience","safety"]) {
+  for (const view of ["content","seo","search","audience","safety"]) {
     byId(view + "-view").hidden = view !== active;
     const tab = byId(view + "-tab");
     if (view === active) tab.setAttribute("aria-current","page");
@@ -280,7 +280,9 @@ function showView(active) {
   }
   if (active === "audience" && !report) loadReport();
 }
-const seoPanel=setupSeo({byId,node,request,setLibrary});
+const googleReport=initSearch({byId,node,request,tile});
+byId("search-tab").onclick=()=>showView("search");
+const seoPanel=setupSeo({byId,node,request,setLibrary,googleReport});
 byId("seo-tab").onclick=()=>showView("seo");
 byId("content-tab").onclick = () => showView("content");
 byId("audience-tab").onclick = () => showView("audience");

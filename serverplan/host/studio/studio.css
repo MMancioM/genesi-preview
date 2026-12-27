@@ -188,3 +188,13 @@ td:last-child, th:last-child { text-align:right; }
 .seo-google p,.seo-social p {margin:.3rem 0;color:inherit}
 .seo-social {display:flex;align-items:center;gap:1rem;background:#efefee}
 .seo-social img {width:min(28%,140px);aspect-ratio:1;object-fit:cover;border-radius:.5rem}
+#search-view .section-head {flex-wrap:wrap}
+#google-status,#google-results p,.gsc-inspect p,.gsc-config p {line-height:1.55;margin:.8rem 0}
+#google-stats {margin:1rem 0}
+.gsc-table,.gsc-config,.gsc-inspect {margin:1rem 0;overflow:auto;max-width:100%}
+.gsc-table table {min-width:540px;font-variant-numeric:tabular-nums}
+.gsc-table :is(td,th):not(:first-child) {text-align:right;white-space:nowrap}
+.gsc-table td:first-child {overflow-wrap:anywhere;min-width:10rem}
+.gsc-inspect {overflow-wrap:anywhere}
+.gsc-config summary {cursor:pointer}
+#google-certificate {font-size:.77rem;user-select:all;overflow:auto}

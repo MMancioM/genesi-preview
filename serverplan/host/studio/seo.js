@@ -1,5 +1,5 @@
 "use strict";
-function setupSeo({byId,node,request,setLibrary}){
+function setupSeo({byId,node,request,setLibrary,googleReport}){
   const search=byId("seo-search"),filter=byId("seo-kind"),list=byId("seo-list"),status=byId("seo-status");
   const names={section:"Sezione",show:"Show",film:"Live Set",presave:"Pre Save",track:"Traccia"};
   let data,locale="it";
@@ -22,10 +22,19 @@ function setupSeo({byId,node,request,setLibrary}){
     const meta=node("dl");
     for(const [label,value] of [
       ["Titolo",m.title],["Meta description",m.description],["Canonical",m.url],["Immagine social",m.image],
-      ["Sitemap",page.published?"Incluso":"Escluso"],["Indicizzazione","noindex · Search Console non collegata"]
+      ["Sitemap",page.published?"Incluso":"Escluso"],["Indicizzazione","Anteprima esclusa · noindex"]
     ])meta.append(node("dt",label),node("dd",value));
     holder.replaceChildren(lang,node("h3","Metadati · "+locale.toUpperCase()),meta,schema);
-    if(page.published)holder.append(open);
+    if(page.published){
+      holder.append(open);
+      const inspect=node("button","Verifica URL ufficiale su Google"),result=node("p");
+      result.setAttribute("role","status");
+      const lang=locale;
+      inspect.onclick=()=>googleReport.inspect(inspect,result,page.path,lang);
+      const wrap=node("div",null,"gsc-inspect");
+      wrap.append(inspect,result);
+      holder.append(wrap);
+    }
     holder.append(node("h3","Anteprima Google indicativa"),google,node("h3","Anteprima social indicativa"),social);
   }
   function expand(box,page){
