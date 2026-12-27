@@ -64,7 +64,7 @@ function library(array $c,bool $admin): array {
     if($admin){
         $all=array_merge($ps,$sets,array_values($music),$hero);
         foreach($all as &$item) if(str_starts_with($item['src']??'','/files/'))$item['src']=OLD_MEDIA.$item['src'];
-        return ['items'=>$all,'setRevision'=>$c['revision'],'analytics'=>false,'showCount'=>count($c['shows'])];
+        return ['items'=>$all,'setRevision'=>$c['revision'],'analytics'=>true,'showCount'=>count($c['shows'])];
     }
     $public=fn($rows)=>array_values(array_filter($rows,fn($v)=>$v['published']));
     $live=[];
@@ -74,7 +74,7 @@ function library(array $c,bool $admin): array {
         $live[]=$set;
     }
     return ['items'=>$public(array_merge($hero,array_values($music))),'liveSets'=>$live,
-        'analytics'=>false,'shows'=>$c['shows'],'releases'=>$c['releases'],'presaves'=>$public($ps),
+        'analytics'=>true,'shows'=>$c['shows'],'releases'=>$c['releases'],'presaves'=>$public($ps),
         'hiddenIds'=>array_values(array_keys(array_filter($music,fn($v)=>!$v['published'])))];
 }
 function reorder(array &$c,array $data): array {

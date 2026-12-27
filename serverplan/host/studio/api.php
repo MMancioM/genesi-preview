@@ -18,6 +18,10 @@ if($action==='logout'){
     reply(['signedIn'=>false]);
 }
 check(signedIn($db),'Sessione scaduta. Accedi di nuovo.',401);
+if($action==='audience'){
+    require $private.'/audience.php';
+    reply(audience($db,time()));
+}
 if($action==='library'){
     try { $app=connectStudioApp($cfg); }
     catch(Throwable $e){ $app=false; error_log('[GENESI] GitHub App: '.get_class($e).' '.(int)$e->getCode()); }

@@ -10,7 +10,7 @@ window.genesiPrivacy = (() => {
   const preference = "genesi_privacy";
   const reminder = "genesi_privacy_quiet";
   const served = /^https?:$/.test(location.protocol);
-  const path = served ? new URL(".", location.href).pathname : "";
+  const path = "/";
   const gpc = () => navigator.globalPrivacyControl === true;
   let storageWarning=false;
   function warnOnce() {
@@ -33,11 +33,11 @@ window.genesiPrivacy = (() => {
     } catch {warnOnce();}
   }
   function parse(raw) {
-    const match = /^(v1|v2)\.(\d+)\.([01]{4})$/.exec(raw || "");
+    const match = /^(v1|v2|v3)\.(\d+)\.([01]{4})$/.exec(raw || "");
     if (!match) return null;
     const since = Number(match[2]) * (match[1] === "v1" ? DAY : 1000);
     if (!Number.isSafeInteger(since) || since > Date.now()) return null;
-    return {since, bits:match[3]};
+    return {since, bits:match[1]==="v3"?match[3]:"0"+match[3].slice(1)};
   }
   let memory = null;
   function read() {
@@ -54,6 +54,24 @@ window.genesiPrivacy = (() => {
   let resume = null;
   let activeKey = null;
   const allowed = key => !gpc() && read()?.[keys.indexOf(key)] === "1";
+  function browserId() {
+    if (!allowed("stats")) {
+      if (stored("genesi_browser")) write("genesi_browser","",0);
+      return null;
+    }
+    const consent=parse(stored(preference));
+    if (!consent || consent.bits[0]!=="1" || memory) return null;
+    let token=stored("genesi_browser");
+    if (!/^[a-f0-9]{32}$/.test(token || "")) {
+      token=crypto.randomUUID().replaceAll("-","");
+      const seconds=Math.floor((consent.since+90*DAY-Date.now())/1000);
+      if (seconds<1) return null;
+      write("genesi_browser",token,seconds/86400);
+      if (stored("genesi_browser")!==token) return null;
+    }
+    return token;
+  }
+  if (!allowed("stats")) browserId();
   function open(key = null, callback = null) {
     activeKey = key;
     resume = callback;
@@ -82,13 +100,14 @@ window.genesiPrivacy = (() => {
   function save(flags) {
     const bits = keys.map((k,i) => (!gpc() && flags[i]) ? "1" : "0").join("");
     const now = Date.now();
-    const raw = "v2." + Math.floor(now / 1000) + "." + bits;
+    const raw = "v3." + Math.floor(now / 1000) + "." + bits;
     write(preference, raw, 90);
     memory = stored(preference) === raw ? null : raw;
     write(reminder, String(now + 185 * DAY), bits === "1111" ? 0 : 185);
     if (memory) warnOnce();
     window.genesiLog?.("info","Privacy","Preferenze applicate");
     record = bits;
+    if (!allowed("stats")) browserId();
     channel?.postMessage("updated");
     const next = activeKey && allowed(activeKey) ? resume : null;
     resume = null;
@@ -130,7 +149,7 @@ window.genesiPrivacy = (() => {
   id("accept").onclick = () => save(keys.map(() => true));
   id("save").onclick = () => save(keys.map(k => !k || id(k).checked));
   if (!record) open();
-  return {allowed, open};
+  return {allowed, open, browserId};
 })();
 
 }

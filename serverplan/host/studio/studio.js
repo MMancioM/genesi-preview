@@ -11,8 +11,13 @@ const kinds = {
   film: ["Live Sets", "video/mp4,video/webm"],
   hero: ["Video di sfondo", "video/mp4,video/webm"]
 };
-const eventLabels = {section:"Sezioni aperte", play:"Ascolti anteprime", listen:"Clic sulle uscite", ticket:"Clic sui biglietti"};
-const names = {home:"Home", musica:"Musica", show:"Show", media:"Live Sets", contatti:"Contatti", other:"Altre tracce"};
+const eventLabels = {
+  visit:"Visite",unique:"Browser unici",session:"Sessioni",section:"Sezioni aperte",
+  play:"Ascolti anteprime",listen:"Clic sulle uscite",presave:"Clic Pre Save",
+  ticket:"Clic sui biglietti",details:"Dettagli show",set:"Aperture Live Sets",
+  tracklist:"Clic sulle tracklist",contact:"Clic email",country:"Visite per Paese",
+  language:"Visite per lingua",screen:"Visite per larghezza schermo"
+};
 const number = new Intl.NumberFormat("it-IT");
 
 let sessionId = 0;
@@ -437,44 +442,70 @@ editor.onsubmit = async event => {
   }
 };
 
+const dayLabel=day=>day.split("-").reverse().slice(0,2).join("/");
 function renderReport() {
-  const container = byId("audience-report");
-  const status = byId("audience-status");
   if (!report) return;
-  const days = Number(byId("audience-days").value);
-  const start = new Date(Date.now() - (days-1)*86400000).toISOString().slice(0,10);
-  const period = report.filter(row=>row.day>=start);
-  const totals = new Map(Object.keys(eventLabels).map(event=>[event,0]));
-  for (const row of period) totals.set(row.event,(totals.get(row.event) || 0) + row.total);
-  byId("audience-totals").replaceChildren(...Object.entries(eventLabels).map(([event,label])=>tile(label,totals.get(event))));
-  const filter = byId("audience-event").value;
-  const visible = filter ? period.filter(row=>row.event===filter) : period;
-  container.replaceChildren();
-  status.textContent = visible.length ? "" : "Nessuna interazione per il periodo selezionato.";
-  if (!visible.length) return;
-  const titles = new Map(items.map(item=>[item.id,item.title]));
-  const table = node("table");
-  const head = table.createTHead().insertRow();
-  for (const label of ["Giorno UTC","Interazione","Contenuto","Totale"]) {
-    const cell = node("th",label);
-    cell.scope = "col";
-    head.append(cell);
+  const days=Number(byId("audience-days").value);
+  const end=Date.parse(report.today+"T00:00:00Z");
+  const dates=Array.from({length:days},(_,i)=>new Date(end-(days-1-i)*86400000).toISOString().slice(0,10));
+  const rows=report.rows.filter(row=>row.day>=dates[0]);
+  const filter=byId("audience-event").value;
+  const metric=filter || "visit";
+  const visible=rows.filter(row=>!filter||row.event===filter);
+  const sum=(event,day)=>rows.reduce((v,r)=>v+(r.event===event&&(!day||r.day===day)?r.total:0),0);
+  byId("audience-note").textContent=(report.preview?"Anteprima · ":"")+"Solo con consenso. Una visita per caricamento, un browser unico per identificativo nel periodo. Una nuova sessione inizia dopo 30 minuti di inattività. Giorni UTC.";
+  byId("audience-totals").replaceChildren(tile("Visite",sum("visit")),tile("Browser unici",report.unique[days]),tile("Sessioni",sum("session")));
+  const counts=dates.map(d=>sum(metric,d));
+  const peak=Math.max(1,...counts);
+  byId("chart-label").textContent=eventLabels[metric]+" · "+number.format(metric==="unique"?report.unique[days]:sum(metric));
+  byId("audience-chart").replaceChildren(...counts.map((n,i)=>{
+    const bar=node("div");
+    bar.title=dates[i]+" · "+number.format(n);
+    bar.style.height=(100*n/peak)+"%";
+    return bar;
+  }));
+  byId("chart-axis").replaceChildren(node("span",dayLabel(dates[0])),node("span","Picco giornaliero · "+Math.max(...counts)),node("span",dayLabel(report.today)));
+  const cards=[];
+  for(const [event,label] of Object.entries(eventLabels)){
+    if(["visit","session","unique"].includes(event)||filter&&event!==filter)continue;
+    const groups=new Map();
+    for(const row of rows)if(row.event===event)groups.set(row.item,(groups.get(row.item)||0)+row.total);
+    if(!groups.size)continue;
+    const block=node("article",null,"panel"),list=node("ol");
+    block.append(node("h3",label+" · "+number.format(sum(event))),list);
+    for(const [name,n] of [...groups].sort((a,b)=>b[1]-a[1])){
+      const line=node("li");
+      line.append(node("span",name),node("strong",number.format(n)));
+      list.append(line);
+    }
+    cards.push(block);
   }
-  const body = table.createTBody();
-  for (const row of visible) {
-    const tr = body.insertRow();
-    const title = titles.get(row.item) || names[row.item] || row.item;
-    for (const value of [row.day,eventLabels[row.event] || row.event,title,number.format(row.total)]) tr.insertCell().textContent = value;
-  }
-  container.append(table);
+  byId("breakdown").replaceChildren(...cards);
+  byId("audience-status").textContent=visible.length?"":"Nessun dato per questo filtro.";
+  const matrix=[["Giorno UTC","Metrica","Contenuto","Totale"],...visible.map(r=>[r.day,eventLabels[r.event],r.item,r.total])];
+  const table=node("table"),head=table.createTHead(),body=table.createTBody();
+  matrix.forEach((values,i)=>{
+    const row=(i?body:head).insertRow();
+    for(const v of values)row.append(node(i?"td":"th",v));
+  });
+  byId("audience-report").replaceChildren(...(visible.length?[table]:[]));
+  const download=byId("audience-csv");
+  download.disabled=!visible.length;
+  download.onclick=()=>{
+    const quote=v=>'"'+String(v).replace(/[\r\n]/g," ").replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"';
+    const csv=matrix.map(r=>r.map(quote).join(";")).join("\r\n");
+    const link=node("a");
+    link.href=URL.createObjectURL(new Blob(["\ufeff",csv],{type:"text/csv;charset=utf-8"}));
+    link.download="GENESI-"+(filter||"report")+"-"+dates[0]+"-"+report.today+".csv";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
 }
-
 async function loadReport() {
   const button = byId("load-audience");
   const status = byId("audience-status");
   if (button.disabled) return;
-  byId("audience-report").replaceChildren();
-  byId("audience-totals").replaceChildren();
+
   if (!statisticsEnabled) {
     status.textContent = "Statistiche disattivate per questo sito.";
     return;
@@ -482,7 +513,7 @@ async function loadReport() {
   button.disabled = true;
   status.textContent = "Caricamento…";
   try {
-    report = (await request("audience")).rows;
+    report = await request("audience");
     renderReport();
   } catch (error) { status.textContent = error.message; }
   finally { button.disabled = false; }

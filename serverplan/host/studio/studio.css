@@ -144,3 +144,20 @@ td:last-child, th:last-child { text-align:right; }
 #session button {margin:0}
 #access-status:empty {display:none}
 #access-status {color:var(--accent)}
+
+#audience-view .section-head { flex-wrap:wrap; gap:.75rem }
+#audience-view .overview { grid-template-columns:repeat(3,minmax(0,1fr)) }
+#audience-view .overview strong { color:var(--accent); font-size:clamp(1.3rem,4vw,2.4rem) }
+#audience-view .overview article { justify-content:space-between; overflow-wrap:anywhere }
+#audience-view .toolbar { display:flex; flex-wrap:wrap; align-items:end }
+#audience-view .toolbar label { flex:1 1 11rem; min-width:0 }
+#audience-chart { display:flex; gap:2px; align-items:end; height:10rem; border-bottom:1px solid var(--line); background:linear-gradient(transparent 49.6%,var(--line) 50%,transparent 50.4%) }
+#audience-chart div { flex:1; min-width:0; background:var(--accent); border-radius:3px 3px 0 0 }
+#chart-axis { display:flex; justify-content:space-between; margin:.4rem 0 1rem; font-size:.8rem }
+#breakdown { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr)); gap:1rem; margin-block:1rem }
+#breakdown h3 { margin:0 0 .75rem; font-size:1rem }
+#breakdown ol { list-style:none; margin:0; padding:0; max-height:15rem; overflow:auto }
+#breakdown li { display:flex; gap:.5rem; justify-content:space-between; border-top:1px solid var(--line); padding:.55rem 0; overflow-wrap:anywhere; font-size:.9rem }
+#breakdown strong { color:var(--accent) }
+#audience-report { max-height:28rem }
+#audience-report th { position:sticky; top:0; background:var(--card) }

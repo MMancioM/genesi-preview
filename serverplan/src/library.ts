@@ -20,5 +20,5 @@ export async function fetchLibrary() {
   if (!response.ok) throw Error('Studio offline');
   const data = await response.json();
   if (!Array.isArray(data.items) || !Array.isArray(data.liveSets)) throw Error('Invalid library');
-  return {...data, analytics:false, items:data.items.map(item), liveSets:data.liveSets.map(item)};
+  return {...data, analytics:data.analytics===true, items:data.items.map(item), liveSets:data.liveSets.map(item)};
 }

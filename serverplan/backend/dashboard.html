@@ -7,11 +7,11 @@
   <meta name="robots" content="noindex">
   <title>GENESI Studio</title>
   <script defer src="diagnostics.js"></script>
-  <link rel="stylesheet" href="studio.css">
+  <link rel="stylesheet" href="studio.css?v=stats1">
   <script defer src="genres.js"></script>
   <script defer src="presaves.js"></script>
   <script defer src="qrcode.js"></script>
-  <script defer src="studio.js?v=app1"></script>
+  <script defer src="studio.js?v=stats1"></script>
 </head>
 <body>
   <header class="top">
@@ -89,14 +89,21 @@
       </section>
       <section id="audience-view" hidden>
         <div class="section-head"><h1>Statistiche</h1><button id="load-audience" type="button">Aggiorna</button></div>
-        <p class="subtle">Interazioni dei visitatori che hanno consentito le statistiche. I totali includono azioni ripetute.</p>
+        <p class="subtle" id="audience-note">Statistiche con consenso · UTC</p>
         <div class="overview" id="audience-totals"></div>
         <div class="panel">
           <div class="section-head"><h2>Attività giornaliera</h2></div>
           <div class="toolbar">
-            <label>Periodo<select id="audience-days"><option value="90">Ultimi 90 giorni</option><option value="30">Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label>
-            <label>Interazione<select id="audience-event"><option value="">Tutte le interazioni</option></select></label>
+            <label>Periodo<select id="audience-days"><option value="90">Ultimi 90 giorni</option><option value="30" selected>Ultimi 30 giorni</option><option value="7">Ultimi 7 giorni</option></select></label>
+            <label>Metrica<select id="audience-event"><option value="">Panoramica</option></select></label>
+            <button type="button" class="primary" id="audience-csv" disabled>Esporta CSV</button>
           </div>
+          <h3 id="chart-label"></h3>
+          <div id="audience-chart" aria-hidden="true"></div>
+          <div class="subtle" id="chart-axis"></div>
+          <div id="breakdown"></div>
+          <h2>Dettaglio giornaliero</h2>
+          <p class="subtle">I browser unici giornalieri possono ripetersi tra giorni diversi. Le tre schede in alto si riferiscono all’intero periodo.</p>
           <p id="audience-status" class="status" role="status"></p>
           <div id="audience-report"></div>
         </div>

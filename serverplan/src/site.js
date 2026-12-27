@@ -60,10 +60,19 @@ export function startSite(){
   let media = [...content.media];
   const audio = byId("audio");
   let analyticsReady = false;
+  let visited=false;
+  function visit(){
+    if(!analyticsReady || !privacy.allowed("stats") || visited || document.hidden)return;
+    visited=true;
+    count("visit","page");
+  }
+  document.addEventListener("visibilitychange",()=>{if(!document.hidden){visit();countSection();}});
+  document.querySelectorAll("#contacts a").forEach((a,i)=>a.addEventListener("click",()=>count("contact",String(i))));
   function count(event, item) {
     if (!analyticsReady || !privacy.allowed("stats")) return;
-    fetch("./api/count", {method:"POST", headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({event,item}), referrerPolicy:"no-referrer", keepalive:true})
+    if(!privacy.browserId())return;
+    fetch("/api/count.php", {method:"POST", headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({event,item,lang:language.current,small:innerWidth<768}), referrerPolicy:"no-referrer", keepalive:true})
       .then(r=>{if (!r.ok) log("warn","Statistiche","Conteggio non registrato",{http:r.status});})
       .catch(()=>log("warn","Statistiche","Invio del conteggio non riuscito"));
   }
@@ -124,6 +133,7 @@ export function startSite(){
       const url=new URL(set.tracklist);
       if(url.protocol!=="https:" || url.username || url.password)return;
       const link=external(url.href,"Tracklist","tracklist-link");
+      link.addEventListener("click",()=>count("tracklist",set.id));
       link.append(icon("link"));
       byId("media-content").append(link);
     }catch{log("warn","Live Sets","Link tracklist non valido");}
@@ -134,6 +144,7 @@ export function startSite(){
       return;
     }
     log("info","Live Sets",m.youtube?"Apertura YouTube":"Apertura video");
+    count("set",m.id);
     pausePreview(); byId("media-title").textContent=m.title;
     const host=byId("media-content");host.replaceChildren();
     if(m.youtube) {
@@ -289,7 +300,7 @@ export function startSite(){
     releaseCards = visibleReleases.map(t=>{
       const a=external(t.url||t.audio,null,"release-card");
       a.setAttribute("aria-label",releaseLabel(t));
-      a.addEventListener("click", () => count("listen", t.id));
+      a.addEventListener("click", () => count(t.kind==="presave"?"presave":"listen", t.id));
       const cover=element("div","release-img"); artwork(cover,t);
       if (t.kind==="presave") {
         const tag=element("span","presave-tag","Pre Save");
@@ -374,7 +385,7 @@ export function startSite(){
   function showTickets(show, className) {
     const eventLink = show.action === "event";
     const tickets = external(show.url, eventLink ? translate("Dettagli","Details") : translate("Biglietti","Tickets"), className);
-    if (!eventLink) tickets.addEventListener("click", () => count("ticket", show.date));
+    tickets.addEventListener("click", () => count(eventLink?"details":"ticket", [show.date,show.city,show.venue].join("|")));
     tickets.setAttribute("aria-label", (eventLink ? translate("Dettagli dello show a ","Show details for ") :
       translate("Biglietti per GENESI a ", "Tickets for GENESI in ")) + show.city);
     return tickets;
@@ -464,6 +475,8 @@ export function startSite(){
   }, true);
   let countedSection = null;
   function countSection() {
+    if(document.hidden)return;
+    visit();
     if (privacy.allowed("stats") && analyticsReady && countedSection !== section) {count("section", section); countedSection=section;}
   }
   function updateTitle() {
@@ -539,7 +552,7 @@ export function startSite(){
   }
   window.addEventListener("genesi-privacy-change", () => {
     if (!privacy.allowed("yt") && dialog.open && byId("media-content").querySelector("iframe")) dialog.close();
-    if (!privacy.allowed("stats")) countedSection = null;
+    if (!privacy.allowed("stats")) {countedSection=null;visited=false;privacy.browserId();}
     countSection();
     renderMedia();renderReleases();
   });
