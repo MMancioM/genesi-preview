@@ -21,3 +21,10 @@ export async function fetchLibrary() {
   if (!Array.isArray(data.items) || !Array.isArray(data.liveSets)) throw Error('Invalid library');
   return {...data, analytics:data.analytics===true, items:data.items.map(item), liveSets:data.liveSets.map(item)};
 }
+
+// Called once per page load. Playback and visibility changes reuse this URL.
+export function chooseBackground(items: Media[], random = Math.random): string {
+  const videos = items.filter(item => item.kind === 'hero' && item.src);
+  if (!videos.length) return '';
+  return videos[Math.floor(random() * videos.length)].src!;
+}
