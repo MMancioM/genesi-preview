@@ -2,7 +2,7 @@ import {startAnalytics} from './analytics.js';
 import {createRoutes} from './routes.js';
 import content from './catalog.json';
 import {preSaveRow, spotifyFeedRows, tourFeedRows} from './music.js';
-import {fetchLibrary} from './library.ts';
+import {chooseBackground, fetchLibrary} from './library.ts';
 export function startSite(){
   const log = window.genesiLog || (()=>{});
   const byId = id => document.getElementById(id);
@@ -589,7 +589,7 @@ export function startSite(){
 
   document.querySelectorAll("[data-carousel]").forEach(connectRail);
   fetchLibrary().then(data=>{
-    window.dispatchEvent(new CustomEvent("genesi-video",{detail:data.items.find(x=>x.kind==="hero")?.src || ""}));
+    window.dispatchEvent(new CustomEvent("genesi-video",{detail:chooseBackground(data.items)}));
     applyLibrary(data);
   },error=>{
     window.dispatchEvent(new CustomEvent("genesi-video",{detail:""}));
