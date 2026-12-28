@@ -45,6 +45,21 @@ def deployment_target(env):
             return True
     raise ValueError('Deployment target, branch, event or approval mismatch')
 
+def prepare_live_icon(root):
+    import hashlib
+    icon = Path(__file__).with_name("live-icon.png").read_bytes()
+    name = "assets/genesi-" + hashlib.sha256(icon).hexdigest()[:12] + ".png"
+    index = root / "index.html"
+    html = index.read_text(encoding="utf-8")
+    old = '<link rel="icon" href="/site/assets/favicon.svg">'
+    if html.count(old) != 1:
+        raise ValueError("Unexpected favicon markup")
+    links = (f'<link rel="icon" type="image/png" sizes="192x192" href="/site/{name}">'
+             f'<link rel="apple-touch-icon" href="/site/{name}">')
+    (root / name).write_bytes(icon)
+    index.write_text(html.replace(old, links), encoding="utf-8")
+    return name
+
 def deploy():
     live=deployment_target(os.environ)
     login='deploy-live@genesimusic.com' if live else USER
@@ -52,6 +67,8 @@ def deploy():
     expected=b'genesimusic.com' if live else TARGET
     root=Path('dist')
     names=files(root)
+    if live:
+        names.insert(0, prepare_live_icon(root))
     with SecurePreview(context=ssl.create_default_context(), timeout=30) as ftp:
         ftp.connect(HOST,21)
         # Verify that the certified Serverplan host corresponds to our FTP endpoint.
