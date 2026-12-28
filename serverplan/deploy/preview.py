@@ -1,4 +1,4 @@
-"""Publish the static preview via explicit FTPS. Never operate on the main domain."""
+"""Publish static assets via explicit FTPS to the selected, marker-checked site."""
 from ftplib import FTP_TLS, FTP
 from pathlib import Path
 from io import BytesIO
@@ -35,6 +35,10 @@ def files(root):
     return sorted(paths,key=lambda p: p == 'index.html')
 
 def deploy():
+    live=os.environ.get('DEPLOY_TARGET')=='production'
+    login='deploy-live@genesimusic.com' if live else USER
+    marker='live-target.txt' if live else 'preview-target.txt'
+    expected=b'genesimusic.com' if live else TARGET
     if os.environ.get('GITHUB_REF') != 'refs/heads/develop': raise ValueError('Wrong branch')
     root=Path('dist')
     names=files(root)
@@ -44,10 +48,10 @@ def deploy():
         if ftp.sock.getpeername()[0] not in socket.gethostbyname_ex("ftp.genesimusic.com")[2]:
             raise RuntimeError("Serverplan endpoint changed")
         ftp.auth()
-        ftp.login(USER,os.environ.pop('DEPLOY_PASSWORD'))
+        ftp.login(login,os.environ.pop('DEPLOY_PASSWORD'))
         ftp.prot_p()
-        if read(ftp,'preview-target.txt').strip()!=TARGET:
-            raise RuntimeError('Preview marker not found')
+        if read(ftp,marker).strip()!=expected:
+            raise RuntimeError('Deployment marker not found')
         for name in names:
             data=(root/name).read_bytes()
             tmp=name+'.upload'
@@ -56,5 +60,5 @@ def deploy():
             ftp.rename(tmp,name)
         if read(ftp,'index.html')!=(root/'index.html').read_bytes():
             raise RuntimeError('Published index does not match')
-        print('Preview verified via FTPS:',len(names),'files')
+        print('Deployment verified via FTPS:',len(names),'files')
 if __name__=='__main__': deploy()
