@@ -64,6 +64,8 @@ def deploy():
             raise RuntimeError('Deployment marker not found')
         for name in names:
             data=(root/name).read_bytes()
+            if live and name == "assets/favicon.svg":
+                data = Path(__file__).with_name("live-favicon.svg").read_bytes()
             tmp=name+'.upload'
             ftp.storbinary('STOR '+tmp,BytesIO(data),65536)
             if ftp.size(tmp)!=len(data): raise RuntimeError('Incomplete upload')
