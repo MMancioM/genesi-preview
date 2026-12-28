@@ -588,7 +588,13 @@ export function startSite(){
   syncNavigation();
 
   document.querySelectorAll("[data-carousel]").forEach(connectRail);
-  fetchLibrary().then(applyLibrary).catch(error=>log("warn","Archivio","Uso la copia locale",{type:error?.name}));
+  fetchLibrary().then(data=>{
+    window.dispatchEvent(new CustomEvent("genesi-video",{detail:data.items.find(x=>x.kind==="hero")?.src || ""}));
+    applyLibrary(data);
+  },error=>{
+    window.dispatchEvent(new CustomEvent("genesi-video",{detail:""}));
+    log("warn","Archivio","Uso la copia locale",{type:error?.name});
+  });
   function applyLibrary(data) {
     routes.start(data.routes);
     analyticsReady = data?.analytics === true;
@@ -611,8 +617,6 @@ export function startSite(){
     }
     discography = [...catalogue.values()];
     if(Array.isArray(data.liveSets))media=data.liveSets;
-    const hero = data.items.find(x=>x.kind==="hero");
-    if (hero) {window.dispatchEvent(new CustomEvent("genesi-video",{detail:hero.src}));}
     renderMedia();renderReleases();renderShows(true);routes.initial();
   }
 }
