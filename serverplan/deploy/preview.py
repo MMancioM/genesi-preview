@@ -34,12 +34,22 @@ def files(root):
         raise ValueError('Incomplete preview')
     return sorted(paths,key=lambda p: p == 'index.html')
 
+def deployment_target(env):
+    target=env.get('DEPLOY_TARGET')
+    pair=(env.get('GITHUB_REF'),env.get('GITHUB_EVENT_NAME'))
+    if target=='preview' and pair==('refs/heads/develop','push'):
+        return False
+    if target=='production' and pair==('refs/heads/main','workflow_dispatch'):
+        sha=env.get('GITHUB_SHA','')
+        if re.fullmatch('[a-f0-9]{40}',sha) and sha==env.get('APPROVED_SHA'):
+            return True
+    raise ValueError('Deployment target, branch, event or approval mismatch')
+
 def deploy():
-    live=os.environ.get('DEPLOY_TARGET')=='production'
+    live=deployment_target(os.environ)
     login='deploy-live@genesimusic.com' if live else USER
     marker='live-target.txt' if live else 'preview-target.txt'
     expected=b'genesimusic.com' if live else TARGET
-    if os.environ.get('GITHUB_REF') != 'refs/heads/develop': raise ValueError('Wrong branch')
     root=Path('dist')
     names=files(root)
     with SecurePreview(context=ssl.create_default_context(), timeout=30) as ftp:
@@ -61,4 +71,21 @@ def deploy():
         if read(ftp,'index.html')!=(root/'index.html').read_bytes():
             raise RuntimeError('Published index does not match')
         print('Deployment verified via FTPS:',len(names),'files')
-if __name__=='__main__': deploy()
+def verify_preview():
+    import subprocess
+    root=Path('dist')
+    for name in files(root):
+        data=subprocess.check_output(['curl','-fsS','--max-time','20','--retry','2',
+            'https://preview.genesimusic.com/site/'+name+'?v='+os.environ['GITHUB_SHA']])
+        if data!=(root/name).read_bytes():
+            raise ValueError('Preview differs: '+name)
+    print('Preview matches the build')
+
+if __name__=='__main__':
+    import sys
+    if sys.argv[1:]==['--verify-preview']:
+        verify_preview()
+    elif len(sys.argv)==1:
+        deploy()
+    else:
+        raise ValueError('Unknown arguments')

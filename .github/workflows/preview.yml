@@ -32,6 +32,7 @@ jobs:
           npm run build
       - name: Deploy static preview over FTPS
         env:
+          DEPLOY_TARGET: preview
           DEPLOY_PASSWORD: ${{ secrets.PREVIEW_FTPS_PASSWORD }}
         run: python3 -I deploy/preview.py
       - name: Verify the served entry point
@@ -43,12 +44,3 @@ jobs:
           assets=re.findall(r'/site/build/[^"]+\.(?:css|js)',pathlib.Path('dist/index.html').read_text())
           assert len(assets)>=2 and all(path in page for path in assets)
           PY
-      - name: Publish verified frontend to genesimusic.com
-        env:
-          DEPLOY_TARGET: production
-          DEPLOY_PASSWORD: ${{ secrets.LIVE_FTPS_PASSWORD }}
-        run: python3 -I deploy/preview.py
-      - name: Verify published frontend
-        run: |
-          curl -fsS --max-time 20 --retry 2 "https://genesimusic.com/site/index.html?v=${GITHUB_SHA}" -o "$RUNNER_TEMP/live.html"
-          cmp dist/index.html "$RUNNER_TEMP/live.html"

@@ -1,6 +1,15 @@
 # GENESI su Serverplan
 
-Il ramo develop aggiorna tramite GitHub Actions i soli file statici di preview.genesimusic.com/site. Il sito temporaneo nel dominio principale, la configurazione PHP, Studio e i media locali restano separati. Il ramo main continua a gestire GitHub Pages e i workflow manuali. Nessun aggiornamento Spotify o Bandsintown parte dalla navigazione.
+Il ramo `develop` aggiorna automaticamente solo https://preview.genesimusic.com/ quando cambia il frontend o la configurazione Serverplan. Un push su `main` non pubblica il sito ufficiale.
+
+## Pubblicazione del frontend
+
+1. Verifica il run GENESI preview e mostra al proprietario l’anteprima del commit da approvare.
+2. Solo dopo l’approvazione esplicita, integra quel commit in `main` conservando eventuali aggiornamenti del catalogo. Verifica che il contenuto di serverplan corrisponda alla versione approvata.
+3. In GitHub Actions apri GENESI production, scegli Run workflow su `main` e inserisci lo SHA completo di `main` appena verificato. Il deploy si blocca se lo SHA cambia o se la build differisce dai file in anteprima.
+4. Verifica il run e il sito ufficiale. Per ripristinare una versione precedente, riportala prima su develop e ripeti la procedura.
+
+Il deploy FTPS riguarda solo i file statici in site/. PHP e Studio richiedono un rilascio separato. Catalogo e media di Studio sono condivisi fra i due ambienti. I workflow manuali Spotify e Bandsintown continuano a usare main senza avviare il deploy di produzione.
 
 ## Sviluppo
 
