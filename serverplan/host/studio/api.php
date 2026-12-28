@@ -19,9 +19,12 @@ if($action==='logout'){
     reply(['signedIn'=>false]);
 }
 check(signedIn($db),'Sessione scaduta. Accedi di nuovo.',401);
-if(in_array($action,['gsc-report','gsc-inspect','gsc-start','gsc-finish','gsc-status'],true)){
+if(in_array($action,['ga-start','ga-report','ga-status','gsc-report','gsc-inspect','gsc-start','gsc-finish','gsc-status'],true)){
     require $private.'/search-console.php';
     require $private.'/seo.php';
+    if($action==='ga-start')reply(googleStart([],true));
+    if($action==='ga-status')reply(['connected'=>is_file(GA_STORE)]);
+    if($action==='ga-report')reply(gaReport((int)(input(1024)['days']??0)));
     if($action==='gsc-status')reply(['configured'=>is_file(GOOGLE_STORE),'connected'=>is_file(GOOGLE_STORE)&&isset(googleClient()['refresh_token'])]);
     if($action==='gsc-start')reply(googleStart(input(1024)));
     if($action==='gsc-finish')reply(googleFinish(input(4096)));

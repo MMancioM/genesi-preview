@@ -255,7 +255,8 @@ function enterStudio(data) {
   byId("access").hidden=true;
   byId("logout").hidden=false;
   byId("dashboard").hidden=false;
-  if(location.hash==="#search")showView("search");
+  if(location.hash==="#analytics")showView("analytics");
+  else if(location.hash==="#search")showView("search");
   else {showView("content");byId("new-presave").focus({preventScroll:true});}
   showSyncControls(data);
   displayBackup(data.backup);
@@ -272,15 +273,18 @@ byId("archive-filter").onchange = renderArchive;
 
 function showView(active) {
   log("info","Studio",active==="safety"?"Apertura sicurezza":active==="audience"?"Apertura statistiche":"Apertura contenuti");
-  for (const view of ["content","seo","search","audience","safety"]) {
+  for (const view of ["content","seo","search","analytics","audience","safety"]) {
     byId(view + "-view").hidden = view !== active;
     const tab = byId(view + "-tab");
     if (view === active) tab.setAttribute("aria-current","page");
     else tab.removeAttribute("aria-current");
   }
+  if(active==="analytics")analyticsReport();
   if(active==="search")googleReport.checkConnection();
   if (active === "audience" && !report) loadReport();
 }
+const analyticsReport=setupAnalytics({byId,node,request,tile});
+byId("analytics-tab").onclick=()=>showView("analytics");
 const googleReport=initSearch({byId,node,request,tile});
 byId("search-tab").onclick=()=>showView("search");
 const seoPanel=setupSeo({byId,node,request,setLibrary,googleReport});

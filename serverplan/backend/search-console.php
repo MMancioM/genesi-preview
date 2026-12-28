@@ -19,6 +19,7 @@ function gscPost(string $url,#[SensitiveParameter]string $content,#[SensitivePar
     check($status!==429,'Quota Google esaurita. Riprova più tardi.',429);
     check($status>=200 && $status<300,match(true){
         $url===GSC_TOKEN_URL=>'Autenticazione Google non riuscita. Ricollega Google in Studio.',
+        $status===403 && $url===GA_API=>'Accedi con un account autorizzato per Analytics GENESI.',
         $status===403=>'Accesso negato da Google. Verifica i permessi di Search Console per genesimusic.com.',
         default=>'Richiesta a Google non riuscita (HTTP '.$status.').'
     },502);

@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__.'/analytics.php';
 const GOOGLE_RETURN=ORIGIN.'/studio/google.php';
 const GOOGLE_STORE=__DIR__.'/gsc-oauth.secret';
 const GOOGLE_FLOW=__DIR__.'/gsc-flow.secret';
@@ -25,7 +26,7 @@ function googleClient():array {
 function googleSave(#[SensitiveParameter] array $client):void {
     writePrivate(GOOGLE_STORE,googleSeal($client,config()['secret']));
 }
-function googleStart(#[SensitiveParameter] array $data):array {
+function googleStart(#[SensitiveParameter] array $data,bool $ga=false):array {
     if(!is_file(GOOGLE_STORE)){
         $id=field($data,'client_id',240,true);
         $secret=field($data,'client_secret',256,true);
@@ -36,17 +37,17 @@ function googleStart(#[SensitiveParameter] array $data):array {
     $client=googleClient();
     $state=bin2hex(random_bytes(32));
     $verifier=url64(random_bytes(48));
-    writePrivate(GOOGLE_FLOW,encode(compact('state','verifier')+['session'=>sessionDigest(),'exp'=>time()+600]));
+    writePrivate(GOOGLE_FLOW,encode(compact('state','verifier','ga')+['session'=>sessionDigest(),'exp'=>time()+600]));
     return ['url'=>'https://accounts.google.com/o/oauth2/v2/auth?'.http_build_query([
         'client_id'=>$client['client_id'],'redirect_uri'=>GOOGLE_RETURN,'response_type'=>'code',
-        'scope'=>GSC_SCOPE,'access_type'=>'offline','prompt'=>'consent select_account','state'=>$state,
+        'scope'=>$ga?GA_SCOPE:GSC_SCOPE,'access_type'=>'offline','prompt'=>'consent select_account','state'=>$state,
         'code_challenge'=>url64(hash('sha256',$verifier,true)),'code_challenge_method'=>'S256'
     ],'','&',PHP_QUERY_RFC3986)];
 }
-function googleExchange(#[SensitiveParameter] array $client,#[SensitiveParameter] array $params):array {
+function googleExchange(#[SensitiveParameter] array $client,#[SensitiveParameter] array $params,string $scope=GSC_SCOPE):array {
     $pair=array_intersect_key($client,array_flip(['client_id','client_secret']));
     $result=gscPost(GSC_TOKEN_URL,http_build_query($pair+$params));
-    check(!empty($result['access_token']) && ($result['scope']??GSC_SCOPE)===GSC_SCOPE,'Verifica i permessi di lettura.',403);
+    check(!empty($result['access_token']) && ($result['scope']??$scope)===$scope,'Verifica i permessi di lettura.',403);
     return $result;
 }
 function googleFinish(#[SensitiveParameter] array $data):array {
@@ -62,8 +63,13 @@ function googleFinish(#[SensitiveParameter] array $data):array {
     }finally{fclose($handle);}
     $client=googleClient();
     $result=googleExchange($client,['grant_type'=>'authorization_code','code'=>$code,
-        'redirect_uri'=>GOOGLE_RETURN,'code_verifier'=>$flow['verifier']]);
+        'redirect_uri'=>GOOGLE_RETURN,'code_verifier'=>$flow['verifier']],!empty($flow['ga'])?GA_SCOPE:GSC_SCOPE);
     check(!empty($result['refresh_token']),'Ricollega Google per autorizzare il rinnovo.',409);
+    if(!empty($flow['ga'])){
+        gaRead($result['access_token'],7);
+        gaSave(['refresh_token'=>$result['refresh_token'],'connection'=>bin2hex(random_bytes(16))]);
+        return ['connected'=>true,'analytics'=>true];
+    }
     gscPost('https://www.googleapis.com/webmasters/v3/sites/'.rawurlencode(GSC_PROPERTY).'/searchAnalytics/query',
         encode(gscQuery(gscPeriod(7),'')),$result['access_token']);
     $client['refresh_token']=$result['refresh_token'];

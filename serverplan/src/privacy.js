@@ -2,8 +2,8 @@ export function startPrivacy(){
 "use strict";
 window.genesiPrivacy = (() => {
   const {t} = window.genesiLanguage;
-  // Spare third bit preserves the YouTube choice in existing four-bit cookies.
-  const keys = ["stats", "art", null, "yt"];
+  // Only v4 assigns the third bit to Google Analytics.
+  const keys = ["stats", "art", "ga", "yt"];
   const id = name => document.getElementById("privacy-" + name);
   const dialog = id("dialog");
   const DAY = 86400000;
@@ -33,11 +33,12 @@ window.genesiPrivacy = (() => {
     } catch {warnOnce();}
   }
   function parse(raw) {
-    const match = /^(v1|v2|v3)\.(\d+)\.([01]{4})$/.exec(raw || "");
+    const match = /^(v1|v2|v3|v4)\.(\d+)\.([01]{4})$/.exec(raw || "");
     if (!match) return null;
     const since = Number(match[2]) * (match[1] === "v1" ? DAY : 1000);
     if (!Number.isSafeInteger(since) || since > Date.now()) return null;
-    return {since, bits:match[1]==="v3"?match[3]:"0"+match[3].slice(1)};
+    const old=match[1]==="v3"?match[3]:"0"+match[3].slice(1);
+    return {since, bits:match[1]==="v4"?match[3]:old.slice(0,2)+"0"+old[3],full:match[3]==="1111"};
   }
   let memory = null;
   function read() {
@@ -45,7 +46,7 @@ window.genesiPrivacy = (() => {
     const data = parse(memory || raw);
     if (data && Date.now() < data.since + 90 * DAY) return data.bits;
     // Prior releases stored partial refusals for 185 days in a single cookie.
-    if (data && data.bits !== "1111" && Date.now() < data.since + 185 * DAY) return "0000";
+    if (data && !data.full && Date.now() < data.since + 185 * DAY) return "0000";
     const until = Number(stored(reminder));
     if (until > Date.now() && until <= Date.now() + 185 * DAY) return "0000";
     return null;
@@ -101,7 +102,7 @@ window.genesiPrivacy = (() => {
   function save(flags) {
     const bits = keys.map((k,i) => (!gpc() && flags[i]) ? "1" : "0").join("");
     const now = Date.now();
-    const raw = "v3." + Math.floor(now / 1000) + "." + bits;
+    const raw = "v4." + Math.floor(now / 1000) + "." + bits;
     write(preference, raw, 90);
     memory = stored(preference) === raw ? null : raw;
     write(reminder, String(now + 185 * DAY), bits === "1111" ? 0 : 185);

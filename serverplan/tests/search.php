@@ -33,3 +33,12 @@ verifySearch(!str_contains($blob,$sample['refresh_token']));
 try{googleOpen($blob,bin2hex(random_bytes(32)));throw new Exception('Unexpected key');}catch(Problem $e){}
 verifySearch(GOOGLE_RETURN==='https://preview.genesimusic.com/studio/google.php');
 echo "OAuth storage and callback OK\n";
+foreach([7,28,90] as $days){
+    $q=gaQuery($days);
+    verifySearch($q['dateRanges'][0]['startDate']===$days.'daysAgo');
+    verifySearch($q['dimensionFilter']['filter']['inListFilter']['values']===['genesimusic.com','www.genesimusic.com']);
+}
+verifySearch(gaQuery(7,'eventName')['metrics'][0]['name']==='eventCount');
+verifySearch(GA_SCOPE==='https://www.googleapis.com/auth/analytics.readonly');
+try{gaQuery(100);throw new Exception('Invalid period');}catch(Problem $e){}
+echo "Analytics report filters OK\n";

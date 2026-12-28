@@ -6,7 +6,7 @@ function statsPrefix(): string {
     return ORIGIN==='https://preview.genesimusic.com'?'stats_preview:':'stats_live:';
 }
 function statsConsent(string $cookie,string $gpc,int $now): bool {
-    return $gpc!=='1' && preg_match('/^v3\.(\d{10})\.1[01]{3}$/D',$cookie,$m)
+    return $gpc!=='1' && preg_match('/^v[34]\.(\d{10})\.1[01]{3}$/D',$cookie,$m)
         && $m[1]<=$now+60 && $m[1]>$now-90*86400;
 }
 function eventTitle(array $catalog,string $event,string $id): string {

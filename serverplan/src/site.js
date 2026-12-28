@@ -1,3 +1,4 @@
+import {startAnalytics} from './analytics.js';
 import {createRoutes} from './routes.js';
 import content from './catalog.json';
 import {preSaveRow, spotifyFeedRows, tourFeedRows} from './music.js';
@@ -29,6 +30,7 @@ export function startSite(){
   const language = window.genesiLanguage;
   const {t: translate} = language;
   const privacy = window.genesiPrivacy;
+  const gaEvent=startAnalytics(privacy);
   const artworkHosts = new Set(["www.beatstats.com","linkstorage.linkfire.com","i.scdn.co","image-cdn-ak.spotifycdn.com","image-cdn-fa.spotifycdn.com","i.ytimg.com"]);
   function photo(parent, src, eager = false) {
     if (!src) return;
@@ -70,6 +72,7 @@ export function startSite(){
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){visit();countSection();}});
   document.querySelectorAll("#contacts a").forEach((a,i)=>a.addEventListener("click",()=>count("contact",String(i))));
   function count(event, item) {
+    gaEvent(event);
     if (!analyticsReady || !privacy.allowed("stats")) return;
     if(!privacy.browserId())return;
     fetch("/api/count.php", {method:"POST", headers:{"Content-Type":"application/json"},
