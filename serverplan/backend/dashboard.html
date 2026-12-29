@@ -14,7 +14,7 @@
   <script defer src="search.js?v=oauth52"></script>
   <script defer src="seo.js?v=52"></script>
   <script defer src="analytics.js?v=ga53"></script>
-  <script defer src="studio.js?v=ga53"></script>
+  <script defer src="studio.js?v=security1"></script>
 </head>
 <body>
   <header class="top">
@@ -48,6 +48,10 @@
         <button id="audience-tab" type="button" aria-controls="audience-view">Statistiche</button>
         <button id="safety-tab" type="button" aria-controls="safety-view">Sicurezza</button>
       </nav>
+      <div id="security-notice" class="panel" role="alert" hidden>
+        <strong id="security-summary"></strong>
+        <button id="review-security" type="button">Vedi registro</button>
+      </div>
       <section id="search-view" hidden>
         <div class="section-head"><h1>Google Search Console</h1>
           <a href="https://search.google.com/search-console?resource_id=sc-domain%3Agenesimusic.com" target="_blank" rel="noopener noreferrer">Apri Google ↗</a>
@@ -90,6 +94,12 @@
       </section>
       <section id="safety-view" hidden>
         <h1>Sicurezza</h1>
+        <article class="panel">
+          <div class="section-head"><h2>Registro eventi</h2><button type="button" id="security-refresh">Aggiorna</button></div>
+          <p id="security-status" role="status"></p>
+          <p class="subtle">Ultimi 100 gruppi di eventi per minuto, fino a 7 giorni. Orario italiano. Se non riconosci un accesso, disconnetti le altre sessioni.</p>
+          <ol id="security-log"></ol>
+        </article>
         <article class="panel">
           <h2>Backup e ripristino</h2>
           <p>La copia cifrata resta nella cartella privata di Serverplan. Include catalogo, media collegati, account, stato degli aggiornamenti e totali giornalieri. Le chiavi di accesso vanno conservate separatamente.</p>

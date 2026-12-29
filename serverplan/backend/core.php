@@ -97,3 +97,8 @@ function writePrivate(string $path,string $s): void {
         check(file_put_contents($temp,$s,LOCK_EX)===strlen($s) && rename($temp,$path),'Salvataggio non riuscito.',503);
     } finally { if(is_file($temp)) unlink($temp); }
 }
+
+if(PHP_SAPI!=='cli'){
+    require_once __DIR__.'/security.php';
+    register_shutdown_function('monitorSecurity');
+}
