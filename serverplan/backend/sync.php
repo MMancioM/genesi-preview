@@ -139,5 +139,6 @@ function syncNow(PDO $db,string $kind,string $run): array {
         $s[$kind]['at']=$time;
         saveState($db,'sync',$s);
     });
+    if(!$ok)recordSecurity('sync');
     return ['id'=>$run,'status'=>'completed','conclusion'=>$job['conclusion'],'at'=>$time];
 }

@@ -260,6 +260,7 @@ function enterStudio(data) {
   else {showView("content");byId("new-presave").focus({preventScroll:true});}
   showSyncControls(data);
   displayBackup(data.backup);
+  loadSecurity();
 }
 
 byId("logout").onclick=async()=>{
@@ -279,6 +280,7 @@ function showView(active) {
     if (view === active) tab.setAttribute("aria-current","page");
     else tab.removeAttribute("aria-current");
   }
+  if(active==="safety")loadSecurity();
   if(active==="analytics")analyticsReport();
   if(active==="search")googleReport.checkConnection();
   if (active === "audience" && !report) loadReport();
@@ -749,3 +751,30 @@ function openClip(item) {
   show();
   dialog.showModal();
 }
+
+const eventClock=new Intl.DateTimeFormat("it-IT",{dateStyle:"short",timeStyle:"short",timeZone:"Europe/Rome"});
+async function loadSecurity(){
+  const button=byId("security-refresh"),status=byId("security-status"),list=byId("security-log");
+  if(!button||button.disabled||byId("dashboard").hidden)return;
+  button.disabled=true;
+  const notice=byId("security-notice"),summary=byId("security-summary");
+  status.textContent="Aggiornamento…";
+  try{
+    const {events,alerts}=await request("security");
+    list.replaceChildren(...events.map(({time,label,count})=>{
+      const li=document.createElement("li");
+      li.textContent=eventClock.format(time*1000)+" · "+label+(count>1?" × "+count:"");
+      return li;
+    }));
+    summary.textContent=alerts.length?"Ultime 24 ore · "+alerts.join(" · "):"";
+    notice.hidden=!alerts.length;
+    status.textContent=summary.textContent||(events.length?"Nessun avviso nelle ultime 24 ore.":"Nessun evento registrato.");
+  }catch{
+    list.replaceChildren();
+    summary.textContent=status.textContent="Registro non disponibile. Riprova tra poco.";
+    notice.hidden=false;
+  }finally{button.disabled=false;}
+}
+byId("security-refresh")?.addEventListener("click",loadSecurity);
+byId("review-security")?.addEventListener("click",()=>{showView("safety");byId("security-status").scrollIntoView({block:"center"});});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)loadSecurity();});

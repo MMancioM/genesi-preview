@@ -12,13 +12,23 @@ $action=(string)($_GET['action']??'');
 $cfg=config();
 $db=connectDb($cfg);
 if($action==='session') reply(['signedIn'=>signedIn($db),'setup'=>!isset(state($db,'owner')['password'])]);
-if(in_array($action,['login','activate','enrol'],true))reply(authenticate($db,input(2048),$action,$cfg));
+if(in_array($action,['login','activate','enrol'],true)){
+    try { $result=authenticate($db,input(2048),$action,$cfg); }
+    catch(Problem $e){
+        if($e->getCode()===429)recordSecurity('blocked');
+        if($e->getCode()===401)recordSecurity($action==='login' && str_starts_with($e->getMessage(),'Codice errato')?'factor':'failed');
+        throw $e;
+    }
+    if(!empty($result['signedIn']))recordSecurity('login');
+    reply($result);
+}
 if($action==='logout'){
     sql($db,'DELETE FROM genesi_sessions WHERE digest=?',[sessionDigest()]);
     cookieForStudio('',1);
     reply(['signedIn'=>false]);
 }
 check(signedIn($db),'Sessione scaduta. Accedi di nuovo.',401);
+if($action==='security')reply(securityJournal());
 if(in_array($action,['ga-start','ga-report','ga-status','gsc-report','gsc-inspect','gsc-start','gsc-finish','gsc-status'],true)){
     require $private.'/search-console.php';
     require $private.'/seo.php';
@@ -43,9 +53,14 @@ if($action==='library'){
     $catalog=state($db,'catalog');
     reply(library($catalog,true)+['seo'=>seoStudio($catalog),'appReady'=>$app,'syncEnabled'=>$app,'sync'=>state($db,'sync'),'backup'=>lastBackup()]);
 }
-if($action==='backup')reply(createBackup($db,$cfg['secret']));
+if($action==='backup'){
+    $backup=createBackup($db,$cfg['secret']);
+    recordSecurity('backup');
+    reply($backup);
+}
 if($action==='logout-others'){
     sql($db,'DELETE FROM genesi_sessions WHERE digest<>?',[sessionDigest()]);
+    recordSecurity('logout-others');
     reply(['ok'=>true]);
 }
 if(in_array($action,['music','tour'],true)){
@@ -58,6 +73,7 @@ if($action==='upload'){
     if((int)($_SERVER['CONTENT_LENGTH']??0)>0) $file=mediaUpload($data['kind']??'track');
     try { $result=changeCatalog($db,$action,$data,$file); }
     catch(Throwable $e){if($file)unlink(FILES.'/'.$file['id']);throw $e;}
+    recordSecurity('upload');
     reply($result);
 }
 throw new Problem('Funzione non disponibile.',404);
